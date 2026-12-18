@@ -1,17 +1,11 @@
 {
   "private": true,
   "scripts": {
-    "build": "turbo run build",
-    "dev": "turbo run dev",
-    "lint": "turbo run lint",
-    "test": "turbo run test",
-    "serve": "turbo run serve",
-    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
-    "prepare": "husky install",
-    "postprepare": "bash -c 'chmod ug+x .husky/*'",
-    "db:init": "cd apps/api && npx prisma migrate dev --name init && npx prisma generate",
-    "db:local": "cd apps/api && npx prisma migrate dev --name update && npx prisma generate",
-    "db:deploy": "cd apps/api && npx prisma migrate deploy && npx prisma generate"
+    "build": "npm run build --workspace=apps/web",
+    "dev": "npm run dev --workspace=apps/web",
+    "start": "npm run serve --workspace=apps/web",
+    "lint": "npm run lint --workspace=apps/web",
+    "format": "prettier --write \"**/*.{ts,tsx,md}\""
   },
   "devDependencies": {
     "@commitlint/cli": "^18.4.2",
@@ -19,30 +13,21 @@
     "@types/node": "^25.9.1",
     "@types/uuid": "^10.0.0",
     "autoprefixer": "^10.5.0",
-    "concurrently": "^9.2.1",
     "eslint": "^8.48.0",
-    "husky": "^8.0.0",
     "lint-staged": "^15.1.0",
     "postcss": "^8.5.15",
     "prettier": "^3.1.0",
     "tailwindcss": "^4.3.0",
     "ts-node": "^10.9.2",
     "tsc-alias": "^1.8.10",
-    "tsconfig": "*",
     "turbo": "latest",
-    "typescript": "^6.0.3"
+    "typescript": "^5.7.3"
   },
   "name": "finpro-nextjs-express-prisma",
-  "packageManager": "npm@8.15.0",
   "workspaces": [
     "apps/*",
     "packages/*"
   ],
-  "husky": {
-    "hooks": {
-      "pre-commit": "npx lint-staged"
-    }
-  },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
     "@prisma/client": "^5.22.0",

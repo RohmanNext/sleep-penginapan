@@ -4,7 +4,7 @@ import express, {
   Express,
   Request,
   Response,
-  NextFunction, 
+  NextFunction,
 } from 'express';
 import cors from 'cors';
 import { PORT } from './config';
@@ -18,6 +18,7 @@ import { ReviewRouter } from './routers/review.router';
 import { CuponRouter } from './routers/cupon.router';
 import { ReportRouter } from './routers/report.router';
 import { apiLimiter, authLimiter } from './middleware/limiter.middleware';
+import { UPLOAD_DIR } from './utils/multer';
 
 export default class App {
   private app: Express;
@@ -30,13 +31,14 @@ export default class App {
   }
 
   private configure(): void {
+    this.app.set('trust proxy', 1);
     this.app.use(cors());
     this.app.use(json({ limit: '10mb' }));
     this.app.use(urlencoded({ extended: true, limit: '10mb' }));
+    this.app.use('/api/uploads', express.static(UPLOAD_DIR));
   }
 
   private handleError(): void {
-    // not found
     this.app.use((req: Request, res: Response, next: NextFunction) => {
       if (req.path.includes('/api/')) {
         res.status(404).send('Not found !');
@@ -45,7 +47,6 @@ export default class App {
       }
     });
 
-    // error
     this.app.use(
       (err: Error, req: Request, res: Response, next: NextFunction) => {
         if (req.path.includes('/api/')) {
@@ -69,7 +70,6 @@ export default class App {
     const cuponRouter = new CuponRouter();
     const reportRouter = new ReportRouter();
 
-    // Rate Limiting
     this.app.use('/api', apiLimiter);
     this.app.use('/api/auth', authLimiter);
 
@@ -88,10 +88,13 @@ export default class App {
     this.app.use('/api/report', reportRouter.getRouter());
   }
 
-   public start(): void {
-    this.app.listen(PORT, () => {
-      console.log(`  ➜  [API] Local:   http://localhost:${PORT}/`);
+  public getApp(): Express {
+    return this.app;
+  }
+
+  public start(): void {
+    this.app.listen(Number(PORT), '0.0.0.0', () => {
+      console.log(`  ➜  [API] Local:   http://0.0.0.0:${PORT}/`);
     });
   }
 }
-

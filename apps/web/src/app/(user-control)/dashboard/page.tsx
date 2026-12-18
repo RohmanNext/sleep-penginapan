@@ -36,7 +36,7 @@ const DashboardContent: React.FC = () => {
   }, [user, router, isHydrated]);
 
   useEffect(() => {
-    const tabParam = searchParams.get("tab") as SidebarTab;
+    const tabParam = searchParams?.get("tab") as SidebarTab;
     if (tabParam && ["profile", "saved", "admin", "coupon", "balance"].includes(tabParam)) {
       setActiveTab(tabParam);
     }

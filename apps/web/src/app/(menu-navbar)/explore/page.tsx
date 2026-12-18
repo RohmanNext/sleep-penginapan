@@ -89,11 +89,11 @@ const ExploreContent: React.FC = () => {
   };
 
   useEffect(() => {
-    const searchParam = searchParams.get('search');
-    const nh = searchParams.get('neighborhood');
-    const negara = searchParams.get('negara');
-    const provinsi = searchParams.get('provinsi');
-    const daerah = searchParams.get('daerah');
+    const searchParam = searchParams?.get('search');
+    const nh = searchParams?.get('neighborhood');
+    const negara = searchParams?.get('negara');
+    const provinsi = searchParams?.get('provinsi');
+    const daerah = searchParams?.get('daerah');
     if (searchParam) {
       setSearchTerm(searchParam);
       setDebouncedSearch(searchParam);

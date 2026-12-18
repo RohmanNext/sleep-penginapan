@@ -1,6 +1,6 @@
-import { UserController } from '@/controllers/user.controller';
+import { UserController } from '../controllers/user.controller';
 import { Router } from 'express';
-import { upload } from '@/utils/multer';
+import { upload } from '../utils/multer';
 
 export class UserRouter {
   private router: Router;

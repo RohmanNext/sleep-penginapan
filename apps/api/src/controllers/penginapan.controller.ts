@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import prisma from '@/prisma';
+import prisma from '../prisma';
 
 export class PenginapanController {
   async createPenginapan(req: Request, res: Response) {
@@ -43,7 +43,7 @@ export class PenginapanController {
       // Handle uploaded images
       let imageUrls: string[] = [];
       if (req.files && Array.isArray(req.files) && req.files.length > 0) {
-        imageUrls = (req.files as Express.Multer.File[]).map(file => `/uploads/${file.filename}`);
+        imageUrls = (req.files as Express.Multer.File[]).map(file => `/api/uploads/${file.filename}`);
       } else if (image && Array.isArray(image) && image.length > 0) {
         imageUrls = image;
       } else {
@@ -262,7 +262,7 @@ export class PenginapanController {
       // Handle uploaded images
       let imageUrls: string[] = [];
       if (req.files && Array.isArray(req.files) && req.files.length > 0) {
-        imageUrls = (req.files as Express.Multer.File[]).map(file => `/uploads/${file.filename}`);
+        imageUrls = (req.files as Express.Multer.File[]).map(file => `/api/uploads/${file.filename}`);
       } else if (image && Array.isArray(image) && image.length > 0) {
         imageUrls = image;
       } else {

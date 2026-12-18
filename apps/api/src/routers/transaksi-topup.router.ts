@@ -1,4 +1,4 @@
-import { TransaksiTopupController } from '@/controllers/transaksi-topup.controller';
+import { TransaksiTopupController } from '../controllers/transaksi-topup.controller';
 import { Router } from 'express';
 
 export class TransaksiTopupRouter {

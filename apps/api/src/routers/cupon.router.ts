@@ -1,6 +1,6 @@
-import { CuponController } from '@/controllers/cupon.controller';
+import { CuponController } from '../controllers/cupon.controller';
 import { Router } from 'express';
-import { verifyToken } from '@/middleware/auth.middleware';
+import { verifyToken } from '../middleware/auth.middleware';
 
 export class CuponRouter {
   private router: Router;

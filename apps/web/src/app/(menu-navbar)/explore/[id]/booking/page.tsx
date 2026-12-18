@@ -32,25 +32,25 @@ const BookingPage: React.FC = () => {
   const params = useParams();
   const searchParams = useSearchParams();
   const router = useRouter();
-  const id = params.id as string;
+  const id = (params?.id as string) || '';
 
   const { user } = useAuthStore();
 
   const [item, setItem] = useState<Item | null>(null);
   const [step, setStep] = useState(1);
-  const [adults, setAdults] = useState(Number(searchParams.get('adults')) || 2);
+  const [adults, setAdults] = useState(Number(searchParams?.get('adults')) || 2);
   const [children, setChildren] = useState(
-    Number(searchParams.get('children')) || 0,
+    Number(searchParams?.get('children')) || 0,
   );
-  const [rooms, setRooms] = useState(Number(searchParams.get('rooms')) || 1);
+  const [rooms, setRooms] = useState(Number(searchParams?.get('rooms')) || 1);
   const [checkIn, setCheckIn] = useState<Date | undefined>(
-    searchParams.get('start')
-      ? new Date(searchParams.get('start') as string)
+    searchParams?.get('start')
+      ? new Date(searchParams?.get('start') as string)
       : new Date(),
   );
   const [checkOut, setCheckOut] = useState<Date | undefined>(
-    searchParams.get('end')
-      ? new Date(searchParams.get('end') as string)
+    searchParams?.get('end')
+      ? new Date(searchParams?.get('end') as string)
       : new Date(Date.now() + 86400000),
   );
 

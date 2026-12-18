@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import prisma from '@/prisma';
+import prisma from '../prisma';
 
 export class BalanceController {
   async getBalanceByUserId(req: Request, res: Response) {

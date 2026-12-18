@@ -1,6 +1,9 @@
 {
-  "*.{ts,js,tsx,jsx},!commitlint.config.js": [
-    "eslint . --ext js --report-unused-disable-directives --max-warnings 0",
+  "*.{js,jsx,ts,tsx}": [
+    "prettier --write",
+    "eslint --fix"
+  ],
+  "*.{json,css,md}": [
     "prettier --write"
   ]
 }

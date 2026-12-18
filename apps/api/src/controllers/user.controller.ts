@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import prisma from '@/prisma';
+import prisma from '../prisma';
 
 export class UserController {
   async getUsers(req: Request, res: Response) {
@@ -61,7 +61,7 @@ export class UserController {
       // Handle profile image upload
       let profileImageUrl: string | undefined;
       if (req.file) {
-        profileImageUrl = `/uploads/${req.file.filename}`;
+        profileImageUrl = `/api/uploads/${req.file.filename}`;
       }
 
       const updatedUser = await prisma.user.update({

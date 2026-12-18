@@ -3,21 +3,11 @@ import fs from 'fs';
 import path from 'path';
 import handlebars from 'handlebars';
 
-// Use Ethereal for testing if no SMTP credentials provided
-let transporter: nodemailer.Transporter;
+const hasSmtpCredentials = Boolean(process.env.SMTP_USER && process.env.SMTP_PASS);
 
-if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
-  // Create test account using Ethereal for development
-  transporter = nodemailer.createTransport({
-    host: 'smtp.ethereal.email',
-    port: 587,
-    auth: {
-      user: 'test@ethereal.email',
-      pass: 'test',
-    },
-  });
-  console.log('⚠️  SMTP credentials not configured. Using Ethereal test account. Configure SMTP_USER and SMTP_PASS in .env for real email delivery.');
-} else {
+let transporter: nodemailer.Transporter | null = null;
+
+if (hasSmtpCredentials) {
   transporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST || 'smtp.mailtrap.io',
     port: Number(process.env.SMTP_PORT) || 2525,
@@ -27,6 +17,16 @@ if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
       pass: process.env.SMTP_PASS,
     },
   });
+}
+
+function loadTemplate(fileNames: string[], fallbackHtml: string) {
+  for (const fileName of fileNames) {
+    const fullPath = path.join(/*turbopackIgnore: true*/ __dirname, '../templates', fileName);
+    if (fs.existsSync(fullPath)) {
+      return handlebars.compile(fs.readFileSync(fullPath, 'utf-8'));
+    }
+  }
+  return handlebars.compile(fallbackHtml);
 }
 
 export const sendEmailTemplate = async (
@@ -43,96 +43,59 @@ export const sendEmailTemplate = async (
   templateType: 'ResetPass' | 'VerifyEmail' = 'VerifyEmail',
   from?: string
 ) => {
-  try {
-    // Try to load template based on type
-    let pathsToTry = [
-      path.join(__dirname, '../templates/Report.hbs'),
-      path.join(__dirname, '../../src/templates/Report.hbs'),
-      path.join(__dirname, './Report.hbs'),
-    ];
-    let templateSource = fs.readFileSync(pathsToTry[0], 'utf-8');
-    let template = handlebars.compile(templateSource);
+  const fallback = `
+    <div style="font-family: Arial, sans-serif; padding: 20px; color: #333;">
+      <h2>{{title}}</h2>
+      <p>Halo {{name}},</p>
+      <p>{{message}}</p>
+      {{#if link}}<p><a href="{{link}}">{{buttonText}}</a></p>{{/if}}
+    </div>
+  `;
+  const template = loadTemplate([`${templateType}.hbs`, 'report.hbs'], fallback);
+  const html = template({ ...templateData, subject });
 
-    if (!templateSource) {
-      templateSource = `
-        <div style="font-family: Arial, sans-serif; padding: 20px; color: #333;">
-          <h2>Laporan Masalah Baru</h2>
-          <p><strong>Nama:</strong> {{name}}</p>
-          <p><strong>Email:</strong> {{email}}</p>
-          <p><strong>Subjek:</strong> {{subject}}</p>
-          <p><strong>Pesan:</strong></p>
-          <p style="white-space: pre-wrap;">{{message}}</p>
-        </div>
-      `;
-    }
-
-
-    const html = template({ ...templateData, subject });
-
-    const info = await transporter.sendMail({
-      from: from || process.env.SMTP_FROM || '"Penginapan App" <noreply@penginapanapp.com>',
-      to,
-      subject,
-      html,
-    });
-    return info;
-  } catch (error) {
-    console.error('Email sending failed:', error);
-    throw error;
+  if (!transporter) {
+    console.log(`[Mock Mail] To: ${to} | Subject: ${subject}`);
+    return { messageId: 'mock-email-id', accepted: [to] };
   }
+
+  return transporter.sendMail({
+    from: from || process.env.SMTP_FROM || '"Penginapan App" <noreply@penginapanapp.com>',
+    to,
+    subject,
+    html,
+  });
 };
 
-export const sendReportEmail = async (
-  templateData: {
-    name: string;
-    email: string;
-    subject: string;
-    message: string;
+export const sendReportEmail = async (templateData: {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+}) => {
+  const fallback = `
+    <div style="font-family: Arial, sans-serif; padding: 20px; color: #333;">
+      <h2>Laporan Masalah Baru</h2>
+      <p><strong>Nama:</strong> {{name}}</p>
+      <p><strong>Email:</strong> {{email}}</p>
+      <p><strong>Subjek:</strong> {{subject}}</p>
+      <p><strong>Pesan:</strong></p>
+      <p style="white-space: pre-wrap;">{{message}}</p>
+    </div>
+  `;
+  const template = loadTemplate(['report.hbs', 'Report.hbs'], fallback);
+  const html = template(templateData);
+  const toEmail = process.env.ADMIN_REPORT_EMAIL || 'bluekraken99999@gmail.com';
+
+  if (!transporter) {
+    console.log(`[Mock Report Mail] From: ${templateData.email} | Subject: ${templateData.subject}`);
+    return { messageId: 'mock-report-email-id', accepted: [toEmail] };
   }
-) => {
-  try {
-    let templateSource = '';
-    const pathsToTry = [
-      path.join(__dirname, '../templates/Report.hbs'),
-      path.join(__dirname, '../../src/templates/Report.hbs'),
-      path.join(__dirname, './Report.hbs'),
-    ];
 
-    for (const p of pathsToTry) {
-      if (fs.existsSync(p)) {
-        templateSource = fs.readFileSync(p, 'utf-8');
-        break;
-      }
-    }
-
-    if (!templateSource) {
-      templateSource = `
-        <div style="font-family: Arial, sans-serif; padding: 20px; color: #333;">
-          <h2>Laporan Masalah Baru</h2>
-          <p><strong>Nama:</strong> {{name}}</p>
-          <p><strong>Email:</strong> {{email}}</p>
-          <p><strong>Subjek:</strong> {{subject}}</p>
-          <p><strong>Pesan:</strong></p>
-          <p style="white-space: pre-wrap;">{{message}}</p>
-        </div>
-      `;
-    }
-
-    const template = handlebars.compile(templateSource);
-    const html = template(templateData);
-
-    const toEmail = process.env.ADMIN_REPORT_EMAIL || 'bluekraken99999@gmail.com';
-
-    const info = await transporter.sendMail({
-      from: '"Report System" <noreply@penginapanapp.com>',
-      to: toEmail,
-      subject: `[Report] ${templateData.subject}`,
-      html,
-    });
-    return info;
-  } catch (error) {
-    console.error('Report email sending failed:', error);
-    throw error;
-  }
+  return transporter.sendMail({
+    from: '"Report System" <noreply@penginapanapp.com>',
+    to: toEmail,
+    subject: `[Report] ${templateData.subject}`,
+    html,
+  });
 };
-

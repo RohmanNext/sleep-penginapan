@@ -111,7 +111,7 @@ const Navbar: React.FC = () => {
             const isActive =
               link.href === "/home"
                 ? pathname === "/home" || pathname === "/"
-                : pathname.startsWith(link.href.split("?")[0]);
+                : Boolean(pathname?.startsWith(link.href.split("?")[0]));
 
             return (
               <Link
@@ -363,7 +363,7 @@ const Navbar: React.FC = () => {
                 const isActive =
                   link.href === "/home"
                     ? pathname === "/home" || pathname === "/"
-                    : pathname.startsWith(link.href.split("?")[0]);
+                    : Boolean(pathname?.startsWith(link.href.split("?")[0]));
 
                 return (
                   <Link

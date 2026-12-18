@@ -1,6 +1,6 @@
-import { AuthController } from '@/controllers/auth.controller';
-import { authLimiter } from '@/middleware/limiter.middleware';
-import { verifyToken } from '@/middleware/auth.middleware';
+import { AuthController } from '../controllers/auth.controller';
+import { authLimiter } from '../middleware/limiter.middleware';
+import { verifyToken } from '../middleware/auth.middleware';
 import { Router } from 'express';
 
 export class AuthRouter {

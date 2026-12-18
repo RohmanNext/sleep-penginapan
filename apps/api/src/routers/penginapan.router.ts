@@ -1,7 +1,7 @@
-import { PenginapanController } from '@/controllers/penginapan.controller';
+import { PenginapanController } from '../controllers/penginapan.controller';
 import { Router } from 'express';
-import { verifyToken } from '@/middleware/auth.middleware';
-import { upload } from '@/utils/multer';
+import { verifyToken } from '../middleware/auth.middleware';
+import { upload } from '../utils/multer';
 
 export class PenginapanRouter {
   private router: Router;

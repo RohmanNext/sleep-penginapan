@@ -1,6 +1,6 @@
-import { TransaksiPenginapanController } from '@/controllers/transaksi-penginapan.controller';
+import { TransaksiPenginapanController } from '../controllers/transaksi-penginapan.controller';
 import { Router } from 'express';
-import { verifyToken } from '@/middleware/auth.middleware';
+import { verifyToken } from '../middleware/auth.middleware';
 
 export class TransaksiPenginapanRouter {
   private router: Router;

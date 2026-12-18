@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
-import { JWT_SECRET } from '@/config';
+import { JWT_SECRET } from '../config';
 
 export interface AuthRequest extends Request {
   user?: { id: number; email: string; username: string; role?: string };

@@ -1,4 +1,4 @@
-import { ReviewController } from '@/controllers/review.controller';
+import { ReviewController } from '../controllers/review.controller';
 import { Router } from 'express';
 
 export class ReviewRouter {

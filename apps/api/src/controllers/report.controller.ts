@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { sendReportEmail } from '@/utils/mail';
+import { sendReportEmail } from '../utils/mail';
 
 export class ReportController {
   async sendReport(req: Request, res: Response) {

@@ -1,6 +1,6 @@
-import { BalanceController } from '@/controllers/balance.controller';
+import { BalanceController } from '../controllers/balance.controller';
 import { Router } from 'express';
-import { verifyToken } from '@/middleware/auth.middleware';
+import { verifyToken } from '../middleware/auth.middleware';
 
 export class BalanceRouter {
   private router: Router;

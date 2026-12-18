@@ -1,4 +1,4 @@
-import { ReportController } from '@/controllers/report.controller';
+import { ReportController } from '../controllers/report.controller';
 import { Router } from 'express';
 
 export class ReportRouter {

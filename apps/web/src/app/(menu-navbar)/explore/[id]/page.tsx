@@ -32,7 +32,7 @@ const DetailPage: React.FC = () => {
   const params = useParams();
   const router = useRouter();
 
-  const id = params.id as string;
+  const id = (params?.id as string) || '';
 
   const { user, setAuthModal } = useAuthStore();
 

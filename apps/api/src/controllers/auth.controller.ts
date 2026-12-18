@@ -1,10 +1,11 @@
 import { Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
-import prisma from '@/prisma';
-import { hashPassword, comparePassword, generateCryptoToken } from '@/utils/crypto';
-import { createToken } from '@/utils/jwt';
-import { sendEmailTemplate } from '@/utils/mail';
-import { AuthRequest } from '@/middleware/auth.middleware';
+import prisma from '../prisma';
+import { hashPassword, comparePassword, generateCryptoToken } from '../utils/crypto';
+import { createToken } from '../utils/jwt';
+import { sendEmailTemplate } from '../utils/mail';
+import { AuthRequest } from '../middleware/auth.middleware';
+import { JWT_SECRET } from '../config';
 
 export class AuthController {
   async register(req: Request, res: Response) {
@@ -141,7 +142,7 @@ export class AuthController {
       // Refresh token
       const token = jwt.sign(
         { id: user.id, username: user.username, email: user.email, role: user.role },
-        process.env.JWT_SECRET as string,
+        JWT_SECRET,
         { expiresIn: '1d' }
       );
 
@@ -179,7 +180,7 @@ export class AuthController {
       // Create a short-lived token (15 minutes) for reset password
       const resetToken = jwt.sign(
         { id: user.id, email: user.email },
-        process.env.JWT_SECRET as string,
+        JWT_SECRET,
         { expiresIn: '15m' }
       );
 
@@ -214,7 +215,7 @@ export class AuthController {
       // Verify reset token
       let decoded: any;
       try {
-        decoded = jwt.verify(token, process.env.JWT_SECRET as string);
+        decoded = jwt.verify(token, JWT_SECRET);
       } catch (err: any) {
         return res.status(400).send({ message: 'Invalid or expired token.', error: err.message });
       }
