@@ -1,6 +1,15 @@
+const path = require('path');
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: 'standalone',
+  outputFileTracingRoot: path.join(__dirname, '../../'),
+  serverExternalPackages: [
+    '@prisma/client',
+    'prisma',
+    'nodemailer',
+    'handlebars',
+    'multer',
+  ],
   allowedDevOrigins: [
     'ais-dev-rjpcb6d4igpqgu54ceqmav-431092219222.asia-southeast1.run.app',
     'ais-pre-rjpcb6d4igpqgu54ceqmav-431092219222.asia-southeast1.run.app',

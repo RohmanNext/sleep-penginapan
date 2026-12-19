@@ -2,13 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "installCommand": "npm install",
-  "buildCommand": "npm run build --workspace=apps/web",
+  "buildCommand": "npx prisma generate --schema=apps/api/prisma/schema.prisma && npm run build --workspace=apps/web",
   "outputDirectory": "apps/web/.next",
-  "functions": {
-    "apps/web/src/pages/api/**/*.ts": {
-      "maxDuration": 30
-    }
-  },
   "headers": [
     {
       "source": "/(.*)",

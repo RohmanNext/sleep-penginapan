@@ -1,11 +1,15 @@
 {
   "private": true,
   "scripts": {
-    "build": "npm run build --workspace=apps/web",
+    "postinstall": "prisma generate --schema=apps/api/prisma/schema.prisma",
+    "build": "npx prisma generate --schema=apps/api/prisma/schema.prisma && npm run build --workspace=apps/web",
     "dev": "npm run dev --workspace=apps/web",
     "start": "npm run serve --workspace=apps/web",
     "lint": "npm run lint --workspace=apps/web",
     "format": "prettier --write \"**/*.{ts,tsx,md}\""
+  },
+  "engines": {
+    "node": ">=20.9.0"
   },
   "devDependencies": {
     "@commitlint/cli": "^18.4.2",
