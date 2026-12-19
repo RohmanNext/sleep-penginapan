@@ -2,7 +2,7 @@
 
 Aplikasi pemesanan penginapan monorepo berbasis Next.js (`apps/web`), Express.js (`apps/api`), Prisma, Supabase, dan TurboRepo.
 
-## 1. Dokumen Terkait
+## 1. Dokumen Terkait 
 
 - `rule.md` — aturan kode, tipografi, dan batasan proyek
 - `rumus.md` — rumus dan pola UI tiap halaman
