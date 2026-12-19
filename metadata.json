@@ -1,0 +1,8 @@
+{
+  "name": "Remix Sleep Penginapan",
+  "description": "Aplikasi pencarian dan pemesanan penginapan (hotel, villa, apartemen, resort, dan lainnya) dengan fitur kupon, saldo, ulasan, dan dashboard manajemen.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
