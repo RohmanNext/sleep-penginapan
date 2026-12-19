@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 
 import { FaCheck, FaCopy, FaExternalLinkAlt, FaTags } from 'react-icons/fa';
 import NeoPagination from '@/components/byMe/NeoPagination';
+import type { ApiCoupon } from '@/types/api.types';
 
 const ITEMS_PER_PAGE = 9;
 
@@ -74,20 +75,20 @@ const PromoPage: React.FC = () => {
   useEffect(() => {
     const fetchCoupons = async () => {
       try {
-        const { data } = await api.get('/cupons');
+        const { data } = await api.get<ApiCoupon[]>('/cupons');
 
-        const mapped = (data || []).map((cp: any) => ({
+        const mapped = (data || []).map((cp) => ({
           id: cp.id,
           code: cp.code,
           discount: `${cp.discountPercent}%`,
-          hotelTitle: cp.penginapan?.title || 'Semua Penginapan',
-          endDate: cp.expiredAt,
+          hotelTitle: cp.penginapan?.title || 'All Stays',
+          endDate: cp.expiredAt ?? undefined,
           penginapanId: cp.penginapanId,
         }));
 
         setCoupons(mapped);
       } catch (error) {
-        console.error('Gagal mengambil kupon:', error);
+        console.error('Failed to fetch coupons:', error);
       } finally {
         setIsLoading(false);
       }
@@ -108,21 +109,21 @@ const PromoPage: React.FC = () => {
     }
   }, [currentPage, totalPages]);
 
-  const handleSalin = async (code: string) => {
+  const handleCopy = async (code: string) => {
     try {
       await navigator.clipboard.writeText(code);
 
       setCopiedCode(code);
 
-      toast.success('Kode kupon disalin!', {
-        description: `Kode ${code} siap digunakan saat checkout.`,
+      toast.success('Coupon code copied!', {
+        description: `Code ${code} is ready to use at checkout.`,
       });
 
       setTimeout(() => {
         setCopiedCode(null);
       }, 3000);
     } catch {
-      toast.error('Gagal menyalin kode kupon');
+      toast.error('Failed to copy coupon code');
     }
   };
 
@@ -137,8 +138,8 @@ const PromoPage: React.FC = () => {
         : promo.discount;
 
     const validityText = promo.endDate
-      ? `Berlaku s/d ${new Date(promo.endDate).toLocaleDateString('id-ID')}`
-      : 'Berlaku Selamanya';
+      ? `Valid until ${new Date(promo.endDate).toLocaleDateString('en-US')}`
+      : 'Valid Forever';
 
     const isCopied = copiedCode === promo.code;
 
@@ -184,7 +185,7 @@ const PromoPage: React.FC = () => {
       <main className="max-w-300 mx-auto pt-12 py-12 px-4 sm:px-0">
         {/* HEADER */}
         <div className="text-center">
-          <h1 className="text-2xl md:text-3xl font-black mb-20 uppercase">
+          <h1 className="text-2xl md:text-3xl font-semibold mb-20 uppercase">
             Exclusive Coupon
           </h1>
         </div>
@@ -199,17 +200,17 @@ const PromoPage: React.FC = () => {
             <div className="flex flex-col items-center justify-center py-20 min-h-100">
               <div className="bg-white border-[3px] border-black p-8 rounded-2xl shadow-[6px_6px_0px_0px_black] max-w-100 text-center">
                 <FaTags className="mx-auto text-5xl text-stone-400 mb-3" />
-                <h3 className="text-lg font-black uppercase mb-1">
-                  Belum Ada Kupon
+                <h3 className="text-lg font-semibold uppercase mb-1">
+                  No Coupons Yet
                 </h3>
-                <p className="text-[10px] font-bold opacity-60 uppercase">
-                  Saat ini belum ada kupon promo yang aktif dari server.
+                <p className="text-[10px] font-semibold opacity-60 uppercase">
+                  There are currently no active promotional coupons from the server.
                 </p>
               </div>
             </div>
           ) : (
             <div className="w-full max-w-250 mx-auto px-4 sm:px-6 flex flex-col">
-              {/* Grid 3×3 — tinggi tetap agar pagination tidak naik di halaman terakhir */}
+              {/* 3x3 Grid — fixed height so pagination stays steady on the last page */}
               <div className="grid grid-cols-1 md:grid-cols-3 content-start gap-6 gap-y-10 min-h-205">
                 {gridSlots.map((promo, slotIndex) =>
                   promo ? (
@@ -226,56 +227,56 @@ const PromoPage: React.FC = () => {
                         <div
                           className={`absolute -right-4 -top-4 w-20 h-20 ${promo.style.badge} rounded-full border-[3px] border-[#1a1a1a] flex flex-col items-center justify-center ${promo.style.rotate} shadow-[2px_2px_0px_0px_black] z-10`}
                         >
-                          <span className="text-[7px] font-black uppercase text-black/60 leading-none">
-                            POTONGAN
+                          <span className="text-[7px] font-semibold uppercase text-black/60 leading-none">
+                            DISCOUNT
                           </span>
                           <span
-                            className={`font-black text-[11px] ${promo.style.badgeText} leading-tight text-center px-1 truncate max-w-full`}
+                            className={`font-semibold text-[11px] ${promo.style.badgeText} leading-tight text-center px-1 truncate max-w-full`}
                           >
                             {promo.discountLabel}
                           </span>
                         </div>
 
                         <div className="relative z-10 pr-10">
-                          <span className="text-[9px] font-black uppercase bg-black/10 px-2 py-0.5 rounded border border-black/10 tracking-wider">
+                          <span className="text-[9px] font-semibold uppercase bg-black/10 px-2 py-0.5 rounded border border-black/10 tracking-wider">
                             {promo.isGlobal
                               ? 'Global Coupon'
                               : 'Specific Coupon'}
                           </span>
                           <h3
-                            className="text-base font-black uppercase mt-3 mb-1 leading-tight tracking-tight truncate max-w-42.5"
+                            className="text-base font-semibold uppercase mt-3 mb-1 leading-tight tracking-tight truncate max-w-42.5"
                             title={promo.title}
                           >
                             {promo.title}
                           </h3>
-                          <p className="font-bold text-[9px] opacity-75 uppercase tracking-wider">
+                          <p className="font-semibold text-[9px] opacity-75 uppercase tracking-wider">
                             {promo.validityText}
                           </p>
                           <div className="flex flex-wrap gap-1 mt-2">
-                            <span className="text-[8px] font-black uppercase bg-[#e63b2e] text-white border border-black px-1 py-0.5 rounded shadow-[0.5px_0.5px_0px_0px_black]">
-                              Sekali Pakai
+                            <span className="text-[8px] font-semibold uppercase bg-[#e63b2e] text-white border border-black px-1 py-0.5 rounded shadow-[0.5px_0.5px_0px_0px_black]">
+                              One-Time Use
                             </span>
-                            <span className="text-[8px] font-black uppercase bg-black/20 border border-black/20 px-1 py-0.5 rounded">
-                              Khusus User
+                            <span className="text-[8px] font-semibold uppercase bg-black/20 border border-black/20 px-1 py-0.5 rounded">
+                              Members Only
                             </span>
                           </div>
                         </div>
 
-                        <div className="border-t-[3px] border-dashed border-black/30 my-4 relative z-10 w-full" />
+                        <div className="] border-dashed border-black/30 my-4 relative z-10 w-full" />
 
                         <div className="relative z-10 flex items-center justify-between gap-3">
                           <div className="flex flex-col">
-                            <span className="text-[8px] font-black text-black/45 uppercase leading-none">
-                              KODE PROMO
+                            <span className="text-[8px] font-semibold text-black/45 uppercase leading-none">
+                              PROMO CODE
                             </span>
-                            <span className="text-xs font-black uppercase tracking-wider font-mono mt-0.5">
+                            <span className="text-xs font-semibold uppercase tracking-wider font-mono mt-0.5">
                               {promo.code}
                             </span>
                           </div>
                           <button
                             type="button"
-                            onClick={() => handleSalin(promo.code)}
-                            className={`cursor-pointer font-black text-xs uppercase px-4 py-2 border-[3px] border-[#1a1a1a] rounded-xl transition-all shadow-[2px_2px_0px_0px_black] hover:shadow-[1px_1px_0px_0px_black] hover:translate-x-px hover:translate-y-px flex items-center gap-1.5 ${
+                            onClick={() => handleCopy(promo.code)}
+                            className={`cursor-pointer font-semibold text-xs uppercase px-4 py-2 border-[3px] border-[#1a1a1a] rounded-xl transition-all shadow-[2px_2px_0px_0px_black] hover:shadow-[1px_1px_0px_0px_black] hover:translate-x-px hover:translate-y-px flex items-center gap-1.5 ${
                               promo.isCopied
                                 ? 'bg-green-500 text-white border-green-700'
                                 : 'bg-white text-black hover:bg-[#ffcc00]'
@@ -286,7 +287,7 @@ const PromoPage: React.FC = () => {
                             ) : (
                               <FaCopy className="text-[13px]" />
                             )}
-                            {promo.isCopied ? 'Tersalin' : 'Salin'}
+                            {promo.isCopied ? 'Copied' : 'Copy'}
                           </button>
                         </div>
                       </div>
@@ -294,10 +295,10 @@ const PromoPage: React.FC = () => {
                       {promo.exploreHref ? (
                         <Link
                           href={promo.exploreHref}
-                          className="mt-4 inline-flex items-center gap-1 font-black text-[10px] text-blue-600 hover:underline uppercase tracking-wider"
+                          className="mt-4 inline-flex items-center gap-1 font-semibold text-[10px] text-blue-600 hover:underline uppercase tracking-wider"
                         >
                           <FaExternalLinkAlt className="text-[11px]" />
-                          Lihat Penginapan
+                          View Property
                         </Link>
                       ) : (
                         <div className="mt-4 h-5" />
@@ -327,20 +328,20 @@ const PromoPage: React.FC = () => {
 
         {/* CTA */}
         <section className="max-w-150 mx-auto bg-black text-white p-6 rounded-2xl border-[3px] border-black shadow-[6px_6px_0px_0px_#ffcc00] text-center mb-10 mt-40">
-          <h2 className="text-xl font-black mb-2 uppercase italic tracking-tighter">
-            Jangan Lewatkan!
+          <h2 className="text-xl font-semibold mb-2 uppercase italic tracking-tighter">
+            Don&apos;t Miss Out!
           </h2>
 
-          <p className="text-[10px] font-bold opacity-80 mb-4 max-w-md mx-auto uppercase">
-            Berlangganan newsletter kami untuk info kupon stays terbaru.
+          <p className="text-[10px] font-semibold opacity-80 mb-4 max-w-md mx-auto uppercase">
+            Subscribe to our newsletter for the latest stay coupon deals.
           </p>
 
           <div className="flex gap-3 justify-center">
-            <button className="bg-[#ffcc00] text-black px-4 py-2 rounded-lg font-black uppercase text-[9px] tracking-widest border-2 border-black hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none shadow-[2px_2px_0px_0px_black] transition-all">
+            <button className="bg-[#ffcc00] text-black px-4 py-2 rounded-lg font-semibold uppercase text-[9px] tracking-widest border-2 border-black hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none shadow-[2px_2px_0px_0px_black] transition-all">
               Subscribe
             </button>
 
-            <button className="bg-white text-black px-4 py-2 rounded-lg font-black uppercase text-[9px] tracking-widest border-2 border-black hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none shadow-[2px_2px_0px_0px_black] transition-all">
+            <button className="bg-white text-black px-4 py-2 rounded-lg font-semibold uppercase text-[9px] tracking-widest border-2 border-black hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none shadow-[2px_2px_0px_0px_black] transition-all">
               Follow
             </button>
           </div>

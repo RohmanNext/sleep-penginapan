@@ -3,21 +3,21 @@ export const PROVINCES_BY_COUNTRY = [
     country: "Indonesia",
     provinces: [
       { name: "Bali", districts: ["Denpasar", "Ubud", "Kuta", "Seminyak", "Canggu"] },
-      { name: "Jawa Barat", districts: ["Bandung", "Bogor", "Garut", "Lembang", "Pangandaran"] },
-      { name: "Jawa Tengah", districts: ["Semarang", "Solo", "Magelang"] },
-      { name: "Jawa Timur", districts: ["Surabaya", "Malang", "Batu"] },
-      { name: "DKI Jakarta", districts: ["Jakarta Pusat", "Jakarta Selatan", "Jakarta Barat", "Jakarta Timur", "Jakarta Utara"] },
-      { name: "Sumatera Utara", districts: ["Medan", "Danau Toba"] },
-      { name: "Sumatera Barat", districts: ["Padang", "Bukittinggi"] },
+      { name: "West Java", districts: ["Bandung", "Bogor", "Garut", "Lembang", "Pangandaran"] },
+      { name: "Central Java", districts: ["Semarang", "Solo", "Magelang"] },
+      { name: "East Java", districts: ["Surabaya", "Malang", "Batu"] },
+      { name: "DKI Jakarta", districts: ["Central Jakarta", "South Jakarta", "West Jakarta", "East Jakarta", "North Jakarta"] },
+      { name: "North Sumatra", districts: ["Medan", "Lake Toba"] },
+      { name: "West Sumatra", districts: ["Padang", "Bukittinggi"] },
       { name: "Yogyakarta", districts: ["Yogyakarta", "Sleman"] },
-      { name: "Sulawesi Selatan", districts: ["Makassar", "Toraja"] },
-      { name: "Kalimantan Timur", districts: ["Balikpapan", "Samarinda"] }, 
-      { name: "Nusa Tenggara Barat", districts: ["Lombok", "Mataram"] },
+      { name: "South Sulawesi", districts: ["Makassar", "Toraja"] },
+      { name: "East Kalimantan", districts: ["Balikpapan", "Samarinda"] }, 
+      { name: "West Nusa Tenggara", districts: ["Lombok", "Mataram"] },
       { name: "Papua", districts: ["Jayapura", "Raja Ampat"] }
     ]
   },
   {
-    country: "Korea Selatan",
+    country: "South Korea",
     provinces: [
       { name: "Seoul", districts: ["Gangnam", "Hongdae", "Myeongdong", "Itaewon"] },
       { name: "Busan", districts: ["Haeundae", "Seomyeon"] },
@@ -33,7 +33,7 @@ export const PROVINCES_BY_COUNTRY = [
     ]
   },
   {
-    country: "Jepang",
+    country: "Japan",
     provinces: [
       { name: "Tokyo", districts: ["Shinjuku", "Shibuya", "Ginza"] },
       { name: "Osaka", districts: ["Osaka"] },
@@ -44,7 +44,7 @@ export const PROVINCES_BY_COUNTRY = [
 ];
 
 export const PREDEFINED_FACILITIES = [
-  "wifi", "kolam renang", "gym", "restoran", "parkir gratis", 
+  "wifi", "swimming pool", "gym", "restaurant", "free parking", 
   "ac", "breakfast", "laundry", "rooftop", "coworking space"
 ];
 

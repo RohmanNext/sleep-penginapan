@@ -14,6 +14,8 @@ import {
   FaThLarge,
 } from 'react-icons/fa';
 
+import type { ApiProperty } from '@/types/api.types';
+
 interface TrendingProvinsi {
   provinsi: string;
   negara: string;
@@ -24,13 +26,16 @@ interface ProvinsiWithImage extends TrendingProvinsi {
   image: string;
   description: string;
   hotelCount: number;
+  type?: 'province';
 }
+
+type CarouselItem = ProvinsiWithImage | { type: 'see-all' };
 
 const TrendProvinsi: React.FC = () => {
   const [trendingList, setTrendingList] = useState<ProvinsiWithImage[]>([]);
   const [allProvinsi, setAllProvinsi] = useState<ProvinsiWithImage[]>([]);
-  const [activeNegara, setActiveNegara] = useState<string>('Semua');
-  const [negaraList, setNegaraList] = useState<string[]>(['Semua']);
+  const [activeNegara, setActiveNegara] = useState<string>('All');
+  const [negaraList, setNegaraList] = useState<string[]>(['All']);
   const [currentPage, setCurrentPage] = useState(0);
   const [loading, setLoading] = useState(true);
 
@@ -45,17 +50,18 @@ const TrendProvinsi: React.FC = () => {
           '/transaksi-penginapan/trending-provinsi',
         );
 
-        const { data: penginapanData } = await api.get('/penginapan');
+        const { data: penginapanData } = await api.get<ApiProperty[] | { penginapan?: ApiProperty[] }>('/penginapan');
 
-        const penginapanList: any[] =
-          penginapanData.penginapan || penginapanData || [];
+        const penginapanList: ApiProperty[] = Array.isArray(penginapanData)
+          ? penginapanData
+          : penginapanData.penginapan || [];
 
         const provinsiMap: Record<
           string,
           { image: string; hotelCount: number }
         > = {};
 
-        penginapanList.forEach((p: any) => {
+        penginapanList.forEach((p) => {
           const prov = p.kategoriDestinasi?.provinsi;
 
           if (!prov) return;
@@ -78,7 +84,8 @@ const TrendProvinsi: React.FC = () => {
           ...t,
           image: provinsiMap[t.provinsi]?.image || '',
           hotelCount: provinsiMap[t.provinsi]?.hotelCount || 0,
-          description: `Jelajahi keindahan ${t.provinsi} dengan berbagai pilihan penginapan terbaik.`,
+          description: `Explore the beauty of ${t.provinsi} with curated accommodation options.`,
+          type: 'province',
         }));
 
         setAllProvinsi(mapped);
@@ -86,9 +93,9 @@ const TrendProvinsi: React.FC = () => {
 
         const negaraSet = new Set<string>(mapped.map((m) => m.negara));
 
-        setNegaraList(['Semua', ...Array.from(negaraSet)]);
+        setNegaraList(['All', ...Array.from(negaraSet)]);
       } catch (err) {
-        console.error('Gagal memuat trend provinsi:', err);
+        console.error('Failed to load trending provinces:', err);
       } finally {
         setLoading(false);
       }
@@ -100,14 +107,14 @@ const TrendProvinsi: React.FC = () => {
   useEffect(() => {
     setCurrentPage(0);
 
-    if (activeNegara === 'Semua') {
+    if (activeNegara === 'All') {
       setTrendingList(allProvinsi);
     } else {
       setTrendingList(allProvinsi.filter((p) => p.negara === activeNegara));
     }
   }, [activeNegara, allProvinsi]);
 
-  const carouselItems = [...trendingList, { type: 'see-all' as const }];
+  const carouselItems: CarouselItem[] = [...trendingList, { type: 'see-all' as const }];
 
   const totalPages = Math.ceil(carouselItems.length / itemsPerPage);
 
@@ -127,8 +134,8 @@ const TrendProvinsi: React.FC = () => {
   return (
     <section className="w-full mb-32 font-['Space_Grotesk'] relative px-4 sm:px-6">
       <div className="text-center">
-        <h2 className="text-2xl md:text-3xl font-black mb-6 text-[#1a1a1a]">
-          Trend Provinsi
+        <h2 className="text-2xl md:text-3xl font-semibold mb-6 text-[#1a1a1a]">
+          Trending Provinces
         </h2>
 
         {/* FILTER */}
@@ -137,13 +144,13 @@ const TrendProvinsi: React.FC = () => {
             <button
               key={negara}
               onClick={() => setActiveNegara(negara)}
-              className={`px-6 py-2.5 cursor-pointer border-[3px] border-black rounded-xl text-xs font-black uppercase shadow-[3px_3px_0px_0px_black] transition-all hover:translate-x-px hover:translate-y-px hover:shadow-[2px_2px_0px_0px_black] ${
+              className={`px-6 py-2.5 cursor-pointer border-[3px] border-black rounded-xl text-xs font-semibold uppercase shadow-[3px_3px_0px_0px_black] transition-all hover:translate-x-px hover:translate-y-px hover:shadow-[2px_2px_0px_0px_black] ${
                 activeNegara === negara
                   ? 'bg-[#ffcc00] text-black'
                   : 'bg-white text-[#1a1a1a] hover:bg-stone-50'
               }`}
             >
-              {negara === 'Semua' ? 'Semua Wilayah' : negara}
+              {negara === 'All' ? 'All Regions' : negara}
             </button>
           ))}
         </div>
@@ -186,14 +193,14 @@ const TrendProvinsi: React.FC = () => {
           <div className="text-center py-20 border-[3px] border-dashed border-black/20 rounded-3xl">
             <FaFire className="mx-auto text-4xl text-stone-300 mb-3 cursor-pointer" />
 
-            <p className="font-black uppercase text-xs text-stone-400">
-              Belum ada data trending. Lakukan transaksi untuk memulai.
+            <p className="font-semibold uppercase text-xs text-stone-400">
+              No trending data yet. Complete a booking to get started.
             </p>
           </div>
         ) : (
           /* GRID */
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {displayedItems.map((item: any, idx) =>
+            {displayedItems.map((item, idx) =>
               item.type === 'see-all' ? (
                 /* SEE ALL */
                 <Link
@@ -206,11 +213,11 @@ const TrendProvinsi: React.FC = () => {
                       <FaThLarge className="text-3xl text-black cursor-pointer" />
                     </div>
 
-                    <p className="text-xl font-black uppercase text-black">
+                    <p className="text-xl font-semibold uppercase text-black">
                       See All
                     </p>
 
-                    <p className="text-xs font-black uppercase text-black/60 mt-1">
+                    <p className="text-xs font-semibold uppercase text-black/60 mt-1">
                       Discover More
                     </p>
                   </div>
@@ -247,13 +254,13 @@ const TrendProvinsi: React.FC = () => {
                       )}
 
                       {/* TRENDING */}
-                      <div className="absolute top-2 left-2 bg-[#e63b2e]/80 backdrop-filter-sm border-2 border-black rounded-md px-2 py-0.5 text-[9px] font-black uppercase text-white shadow-[1px_1px_0px_0px_black] flex items-center gap-1 z-20">
+                      <div className="absolute top-2 left-2 bg-[#e63b2e]/80 backdrop-filter-sm border-2 border-black rounded-md px-2 py-0.5 text-[9px] font-semibold uppercase text-white shadow-[1px_1px_0px_0px_black] flex items-center gap-1 z-20">
                         <FaFire className="text-[10px] cursor-pointer" />
-                        {item.count}x Dipesan
+                        {item.count}x Booked
                       </div>
 
                       {/* RANK */}
-                      <div className="absolute top-2 right-2 bg-[#ffcc00]/80 backdrop-filter-sm border-2 border-black rounded-md w-8 h-8 flex items-center justify-center text-[10px] font-black text-black shadow-[1px_1px_0px_0px_black] z-20">
+                      <div className="absolute top-2 right-2 bg-[#ffcc00]/80 backdrop-filter-sm border-2 border-black rounded-md w-8 h-8 flex items-center justify-center text-[10px] font-semibold text-black shadow-[1px_1px_0px_0px_black] z-20">
                         #{currentPage * itemsPerPage + idx + 1}
                       </div>
                     </div>
@@ -262,31 +269,31 @@ const TrendProvinsi: React.FC = () => {
                     <div className="p-4 flex-1 flex flex-col justify-between">
                       <div>
                         <div className="flex justify-between items-start mb-1">
-                          <h3 className="text-lg font-black uppercase tracking-tight leading-tight text-black group-hover:text-blue-600 transition-colors">
+                          <h3 className="text-lg font-semibold uppercase tracking-tight leading-tight text-black group-hover:text-blue-600 transition-colors">
                             {item.provinsi}
                           </h3>
 
-                          <span className="text-[8px] font-black uppercase tracking-widest bg-stone-100 border border-black/10 px-1.5 py-0.5 rounded text-stone-400">
-                            PROVINSI
+                          <span className="text-[8px] font-semibold uppercase tracking-widest bg-stone-100 border border-black/10 px-1.5 py-0.5 rounded text-stone-400">
+                            PROVINCE
                           </span>
                         </div>
 
                         <div className="flex items-center gap-1 text-stone-500 mb-2">
                           <FaMapMarkerAlt className="text-xs text-stone-400 cursor-pointer" />
 
-                          <span className="text-[9px] font-black uppercase tracking-wider">
+                          <span className="text-[9px] font-semibold uppercase tracking-wider">
                             {item.negara}
                           </span>
                         </div>
 
-                        <p className="text-[10px] font-bold uppercase tracking-tight leading-normal text-stone-600 line-clamp-2">
+                        <p className="text-[10px] font-semibold uppercase tracking-tight leading-normal text-stone-600 line-clamp-2">
                           {item.description}
                         </p>
                       </div>
 
                       {/* FOOTER */}
                       <div className="pt-3 mt-auto border-t-2 border-stone-100 flex items-center justify-between">
-                        <span className="text-[9px] font-black uppercase text-stone-400">
+                        <span className="text-[9px] font-semibold uppercase text-stone-400">
                           🏢 {item.hotelCount} Hotel
                         </span>
 

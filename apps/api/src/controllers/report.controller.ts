@@ -1,52 +1,24 @@
 import { Request, Response } from 'express';
-import { sendReportEmail } from '../utils/mail';
+import { ReportService } from '../services/report.service';
+import { HttpReply } from '../utils/http-reply';
 
 export class ReportController {
-  async sendReport(req: Request, res: Response) {
+  private readonly reportService: ReportService;
+
+  constructor(reportService: ReportService) {
+    this.reportService = reportService;
+  }
+
+  public async sendReport(req: Request, res: Response): Promise<Response> {
     try {
-      const { name, email, subject, message } = req.body;
-
-      // Input validation
-      if (!name || typeof name !== 'string' || !name.trim()) {
-        return res.status(400).send({ message: 'Name is required.' });
-      }
-
-      if (!email || typeof email !== 'string' || !email.trim()) {
-        return res.status(400).send({ message: 'Email is required.' });
-      }
-
-      // Simple email format check
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(email)) {
-        return res.status(400).send({ message: 'Invalid email format.' });
-      }
-
-      if (!subject || typeof subject !== 'string' || !subject.trim()) {
-        return res.status(400).send({ message: 'Subject is required.' });
-      }
-
-      if (!message || typeof message !== 'string' || !message.trim()) {
-        return res.status(400).send({ message: 'Message is required.' });
-      }
-
-      // Send the email
-      await sendReportEmail({
-        name: name.trim(),
-        email: email.trim(),
-        subject: subject.trim(),
-        message: message.trim(),
-      });
-
+      await this.reportService.sendReport(req.body);
       return res.status(200).send({
         success: true,
-        message: 'Laporan Anda telah berhasil kami kirimkan ke email admin dan akan segera diproses.',
+        message:
+          'Your report has been successfully sent to our support team and will be reviewed shortly.',
       });
-    } catch (error: any) {
-      console.error('Error in sendReport controller:', error);
-      return res.status(500).send({
-        message: 'Internal server error',
-        error: error.message || 'Gagal mengirimkan laporan.',
-      });
+    } catch (error: unknown) {
+      return HttpReply.handleError(res, error);
     }
   }
 }

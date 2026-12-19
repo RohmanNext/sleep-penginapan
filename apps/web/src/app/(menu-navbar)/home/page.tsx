@@ -24,15 +24,15 @@ const TOP_COUNTRIES = [
   },
   {
     id: "c2",
-    name: "Jepang",
+    name: "Japan",
     image: "/images/jepang_premium.jpg",
-    negara: "Jepang",
+    negara: "Japan",
   },
   {
     id: "c3",
-    name: "Korea Selatan",
+    name: "South Korea",
     image: "/images/korea_selatan_fresh.jpg",
-    negara: "Korea Selatan",
+    negara: "South Korea",
   },
   {
     id: "c4",
@@ -44,7 +44,7 @@ const TOP_COUNTRIES = [
 
 const HomePage = () => {
   return (
-    <div className="flex flex-col font-['Inter'] antialiased">
+    <div className="min-h-screen flex flex-col font-['Inter'] antialiased">
       <main className="grow pt-1 pb-16">
 
         {/* HERO */}
@@ -58,7 +58,7 @@ const HomePage = () => {
 
         {/* TOP COUNTRIES */}
         <section className="w-full mb-24 px-4 sm:px-6">
-          <h2 className="text-2xl md:text-3xl font-black mb-12 text-center">
+          <h2 className="text-2xl md:text-3xl font-semibold mb-12 text-center">
             Top Countries
           </h2>
 
@@ -80,7 +80,7 @@ const HomePage = () => {
                 <div className="absolute inset-0 bg-linear-to-b from-black/60 via-transparent to-transparent" />
 
                 <div className="relative z-10 p-6 text-white/80 backdrop-flter-sm">
-                  <h3 className="text-3xl font-black leading-none mb-1">
+                  <h3 className="text-3xl font-semibold leading-none mb-1">
                     {country.name}
                   </h3>
                 </div>
@@ -94,8 +94,8 @@ const HomePage = () => {
 
         {/* USP */}
         <section className="max-w-300 mx-auto px-4 sm:px-6 mb-24 text-center">
-          <h2 className="text-2xl md:text-3xl font-black mb-12">
-            Kenapa Pilih App Ini
+          <h2 className="text-2xl md:text-3xl font-semibold mb-12">
+            Why Choose This App
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
@@ -106,11 +106,11 @@ const HomePage = () => {
                 <FaTags className="text-3xl text-black cursor-pointer" />
               </div>
 
-              <h3 className="text-xl font-black uppercase mb-2">
-                HARGA
+              <h3 className="text-xl font-semibold uppercase mb-2">
+                PRICING
               </h3>
 
-              <p className="font-bold text-gray-400 text-sm">
+              <p className="font-semibold text-gray-400 text-sm">
                 Best Rates Guaranteed. No hidden fees. Pay what you see.
               </p>
             </div>
@@ -121,11 +121,11 @@ const HomePage = () => {
                 <FaHandPointer className="text-3xl text-white cursor-pointer" />
               </div>
 
-              <h3 className="text-xl font-black uppercase mb-2">
-                MUDAH
+              <h3 className="text-xl font-semibold uppercase mb-2">
+                EASY
               </h3>
 
-              <p className="font-bold text-gray-400 text-sm">
+              <p className="font-semibold text-gray-400 text-sm">
                 Simple Booking. Just three clicks and you are ready to explore.
               </p>
             </div>
@@ -136,11 +136,11 @@ const HomePage = () => {
                 <FaHeadset className="text-3xl text-white cursor-pointer" />
               </div>
 
-              <h3 className="text-xl font-black uppercase mb-2">
+              <h3 className="text-xl font-semibold uppercase mb-2">
                 SUPPORT
               </h3>
 
-              <p className="font-bold text-gray-400 text-sm">
+              <p className="font-semibold text-gray-400 text-sm">
                 24/7 Assistance. We have got your back wherever you wander.
               </p>
             </div>

@@ -8,6 +8,7 @@ import api from '@/lib/api';
 import { toast } from 'sonner';
 import { Item } from './type';
 import { useAuthStore } from '@/store/authStore';
+import { ApiProperty, getErrorMessage } from '@/types/api.types';
 import {
   FaArrowLeft,
   FaCalendarAlt,
@@ -76,7 +77,7 @@ const BookingPage: React.FC = () => {
   useEffect(() => {
     const fetchItem = async () => {
       try {
-        const { data: p } = await api.get(`/penginapan/${id}`);
+        const { data: p } = await api.get<ApiProperty>(`/penginapan/${id}`);
         if (p) {
           const data: Item = {
             id: p.id,
@@ -131,7 +132,7 @@ const BookingPage: React.FC = () => {
 
   const activeConfig = item?.kamarList?.[0];
   const maxRooms = activeConfig?.maxKamar || 1;
-  const maxTotalGuestsAllowed =
+  const maxGuestsAllowed =
     ((activeConfig?.maxAdult || 2) + (activeConfig?.maxChild || 0)) * rooms;
 
   const handleRoomsChange = (newRooms: number) => {
@@ -164,53 +165,58 @@ const BookingPage: React.FC = () => {
   // Apply Coupon Logic
   const handleApplyCoupon = async () => {
     if (!couponCodeInput.trim()) {
-      toast.error('Kode kupon tidak boleh kosong');
+      toast.error('Coupon code cannot be empty');
       return;
     }
     const cleanCode = couponCodeInput.trim().toUpperCase();
 
     try {
-      const { data } = await api.post('/cupons/validate', {
+      const { data } = await api.post<{
+        valid: boolean;
+        message?: string;
+        discountPercent?: number;
+        cuponId?: string;
+      }>('/cupons/validate', {
         code: cleanCode,
         penginapanId: item?.id,
         userId: user?.id,
       });
 
       if (!data.valid) {
-        toast.error(data.message || 'Kode kupon tidak valid');
+        toast.error(data.message || 'Invalid coupon code');
         return;
       }
 
-      const discVal = (subtotal * Number(data.discountPercent)) / 100;
+      const discVal = (subtotal * Number(data.discountPercent || 0)) / 100;
       setAppliedCoupon({
         code: cleanCode,
         id: data.cuponId,
         discountPercent: data.discountPercent,
         discountUsd: discVal,
       });
-      toast.success('Kupon berhasil dipasang!', {
-        description: `Anda menghemat Rp ${discVal.toLocaleString('id-ID')}!`,
+      toast.success('Coupon applied!', {
+        description: `You save Rp ${discVal.toLocaleString('id-ID')}!`,
       });
       setCouponCodeInput('');
-    } catch (e: any) {
-      toast.error(e?.response?.data?.message || 'Gagal memvalidasi kupon');
+    } catch (e: unknown) {
+      toast.error(getErrorMessage(e, 'Failed to validate coupon.'));
     }
   };
 
   const handleRemoveCoupon = () => {
     setAppliedCoupon(null);
-    toast.info('Kupon dilepas');
+    toast.info('Coupon removed');
   };
 
   // Final Submit
   const handleConfirmBooking = async () => {
     if (!name.trim()) {
-      toast.error('Mohon isi nama lengkap Anda');
+      toast.error('Please enter your full name');
       return;
     }
 
     if (balance < total) {
-      toast.error('Saldo tidak mencukupi! Silakan top up saldo Anda.');
+      toast.error('Insufficient balance! Please top up your wallet.');
       return;
     }
 
@@ -218,8 +224,7 @@ const BookingPage: React.FC = () => {
       const payload = {
         userId: user?.id,
         penginapanId: item?.id,
-        kamarId:
-          (item as any).kamarId || (item as any).kamarList?.[0]?.id || '',
+        kamarId: item?.kamarId || item?.kamarList?.[0]?.id || '',
         cuponId: appliedCoupon ? appliedCoupon.id : null,
         checkIn: inDate.toISOString(),
         checkOut: outDate.toISOString(),
@@ -230,15 +235,15 @@ const BookingPage: React.FC = () => {
 
       await api.post('/transaksi-penginapan', payload);
 
-      toast.success('Pemesanan Berhasil!', {
-        description: `Selamat berlibur di ${item?.title}! Anda akan dialihkan ke dashboard.`,
+      toast.success('Booking Confirmed!', {
+        description: `Enjoy your stay at ${item?.title}! Redirecting to your dashboard.`,
       });
 
       setTimeout(() => {
         router.push('/dashboard');
       }, 2000);
-    } catch (e: any) {
-      toast.error(e?.response?.data?.message || 'Gagal melakukan pemesanan');
+    } catch (e: unknown) {
+      toast.error(getErrorMessage(e, 'Failed to complete booking.'));
     }
   };
 
@@ -251,7 +256,7 @@ const BookingPage: React.FC = () => {
         <div className="bg-white border-2 border-black p-2 rounded-2xl mb-8 md:mb-12 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] flex justify-between items-center relative">
           <button
             onClick={() => router.back()}
-            className="flex items-center gap-2 font-bold uppercase text-xs md:text-sm hover:bg-stone-100 px-3 md:px-4 py-2 border-2 border-transparent hover:border-black rounded-xl transition-all cursor-pointer z-10"
+            className="flex items-center gap-2 font-semibold uppercase text-xs md:text-sm hover:bg-stone-100 px-3 md:px-4 py-2 border-2 border-transparent hover:border-black rounded-xl transition-all cursor-pointer z-10"
           >
             <FaArrowLeft className="text-base md:text-lg" />
             Back
@@ -261,22 +266,22 @@ const BookingPage: React.FC = () => {
             <div className="flex items-center gap-4 md:gap-12 pointer-events-auto">
               <div className="flex items-center gap-3">
                 <span
-                  className={`w-8 h-8 md:w-10 md:h-10 rounded-full border-2 border-black flex items-center justify-center font-bold text-sm md:text-base ${step === 1 ? 'bg-[#ffcc00]' : 'bg-black text-white'}`}
+                  className={`w-8 h-8 md:w-10 md:h-10 rounded-full border-2 border-black flex items-center justify-center font-semibold text-sm md:text-base ${step === 1 ? 'bg-[#ffcc00]' : 'bg-black text-white'}`}
                 >
                   1
                 </span>
-                <span className="text-xs md:text-sm font-bold uppercase tracking-wider hidden md:block">
+                <span className="text-xs md:text-sm font-semibold uppercase tracking-wider hidden md:block">
                   Details
                 </span>
               </div>
               <div className="w-12 md:w-24 h-0.5 bg-stone-300" />
               <div className="flex items-center gap-3">
                 <span
-                  className={`w-8 h-8 md:w-10 md:h-10 rounded-full border-2 border-black flex items-center justify-center font-bold text-sm md:text-base ${step === 2 ? 'bg-[#ffcc00]' : 'bg-white'}`}
+                  className={`w-8 h-8 md:w-10 md:h-10 rounded-full border-2 border-black flex items-center justify-center font-semibold text-sm md:text-base ${step === 2 ? 'bg-[#ffcc00]' : 'bg-white'}`}
                 >
                   2
                 </span>
-                <span className="text-xs md:text-sm font-bold uppercase tracking-wider hidden md:block">
+                <span className="text-xs md:text-sm font-semibold uppercase tracking-wider hidden md:block">
                   Payment
                 </span>
               </div>
@@ -291,23 +296,23 @@ const BookingPage: React.FC = () => {
             <div
               className={`relative transition-all duration-300 ${step !== 1 ? 'opacity-50 grayscale pointer-events-none' : ''}`}
             >
-              <div className="absolute -top-4 -left-2 md:-left-4 bg-[#ffcc00] border-[2.5px] border-black px-4 py-1.5 font-black uppercase text-xs shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] z-10 rounded-lg">
+              <div className="absolute -top-4 -left-2 md:-left-4 bg-[#ffcc00] border-[2.5px] border-black px-4 py-1.5 font-semibold uppercase text-xs shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] z-10 rounded-lg">
                 STEP 1
               </div>
               <div className="bg-white border-[3px] border-black p-6 md:p-10 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] rounded-2xl space-y-10">
-                <h2 className="text-3xl font-black uppercase tracking-tight">
+                <h2 className="text-3xl font-semibold uppercase tracking-tight">
                   Trip Details
                 </h2>
 
                 <div className="space-y-8">
                   {/* When Section */}
                   <div className="space-y-4">
-                    <h3 className="font-black uppercase border-b-[1.5px] border-stone-200 pb-2 tracking-[0.2em] text-[10px] text-stone-500">
+                    <h3 className="font-semibold uppercase] border-stone-200 pb-2 tracking-[0.2em] text-[10px] text-stone-500">
                       When
                     </h3>
                     <div className="flex flex-col sm:flex-row gap-4">
                       <div className="flex-1 space-y-2">
-                        <label className="block text-[10px] font-black uppercase text-stone-600">
+                        <label className="block text-[10px] font-semibold uppercase text-stone-600">
                           Check-in
                         </label>
                         <Popover
@@ -322,7 +327,7 @@ const BookingPage: React.FC = () => {
                                 value={
                                   checkIn ? format(checkIn, 'yyyy-MM-dd') : ''
                                 }
-                                className="w-full bg-[#f5f0e8] border-[1.5px] border-black px-4 py-3.5 rounded-[14px] font-black text-sm outline-none text-black cursor-pointer group-hover:bg-[#ebe6df] transition-colors"
+                                className="w-full bg-[#f5f0e8] border-[1.5px] border-black px-4 py-3.5 rounded-[14px] font-semibold text-sm outline-none text-black cursor-pointer group-hover:bg-[#ebe6df] transition-colors"
                               />
                               <FaCalendarAlt className="absolute right-4 top-1/2 -translate-y-1/2 text-stone-400 text-sm group-hover:text-black transition-colors" />
                             </div>
@@ -356,7 +361,7 @@ const BookingPage: React.FC = () => {
                         </Popover>
                       </div>
                       <div className="flex-1 space-y-2">
-                        <label className="block text-[10px] font-black uppercase text-stone-600">
+                        <label className="block text-[10px] font-semibold uppercase text-stone-600">
                           Check-out
                         </label>
                         <Popover
@@ -371,7 +376,7 @@ const BookingPage: React.FC = () => {
                                 value={
                                   checkOut ? format(checkOut, 'yyyy-MM-dd') : ''
                                 }
-                                className="w-full bg-[#f5f0e8] border-[1.5px] border-black px-4 py-3.5 rounded-[14px] font-black text-sm outline-none text-black cursor-pointer group-hover:bg-[#ebe6df] transition-colors"
+                                className="w-full bg-[#f5f0e8] border-[1.5px] border-black px-4 py-3.5 rounded-[14px] font-semibold text-sm outline-none text-black cursor-pointer group-hover:bg-[#ebe6df] transition-colors"
                               />
                               <FaCalendarAlt className="absolute right-4 top-1/2 -translate-y-1/2 text-stone-400 text-sm group-hover:text-black transition-colors" />
                             </div>
@@ -411,16 +416,16 @@ const BookingPage: React.FC = () => {
 
                   {/* Who Section */}
                   <div className="space-y-4">
-                    <h3 className="font-black uppercase border-b-[1.5px] border-stone-200 pb-2 tracking-[0.2em] text-[10px] text-stone-500">
+                    <h3 className="font-semibold uppercase] border-stone-200 pb-2 tracking-[0.2em] text-[10px] text-stone-500">
                       Who
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div className="bg-[#f5f0e8] border-[1.5px] border-black p-2.5 rounded-[14px] flex justify-between items-center">
                         <div className="flex flex-col">
-                          <span className="font-black uppercase text-[10px] leading-tight">
+                          <span className="font-semibold uppercase text-[10px] leading-tight">
                             Rooms
                           </span>
-                          <span className="text-[8px] font-bold text-stone-500 uppercase mt-0.5">
+                          <span className="text-[8px] font-semibold text-stone-500 uppercase mt-0.5">
                             Max {maxRooms}
                           </span>
                         </div>
@@ -430,11 +435,11 @@ const BookingPage: React.FC = () => {
                             onClick={() =>
                               handleRoomsChange(Math.max(1, rooms - 1))
                             }
-                            className="w-7 h-7 border-[1.5px] border-black bg-white flex items-center justify-center font-black rounded-lg cursor-pointer hover:bg-stone-100 text-sm"
+                            className="w-7 h-7 border-[1.5px] border-black bg-white flex items-center justify-center font-semibold rounded-lg cursor-pointer hover:bg-stone-100 text-sm"
                           >
                             -
                           </button>
-                          <span className="font-black text-sm w-4 text-center">
+                          <span className="font-semibold text-sm w-4 text-center">
                             {rooms}
                           </span>
                           <button
@@ -442,7 +447,7 @@ const BookingPage: React.FC = () => {
                             onClick={() =>
                               handleRoomsChange(Math.min(maxRooms, rooms + 1))
                             }
-                            className="w-7 h-7 border-[1.5px] border-black bg-white flex items-center justify-center font-black rounded-lg cursor-pointer hover:bg-stone-100 text-sm"
+                            className="w-7 h-7 border-[1.5px] border-black bg-white flex items-center justify-center font-semibold rounded-lg cursor-pointer hover:bg-stone-100 text-sm"
                           >
                             +
                           </button>
@@ -450,7 +455,7 @@ const BookingPage: React.FC = () => {
                       </div>
                       <div className="bg-[#f5f0e8] border-[1.5px] border-black p-2.5 rounded-[14px] flex justify-between items-center">
                         <div className="flex flex-col justify-center h-full">
-                          <span className="font-black uppercase text-[10px]">
+                          <span className="font-semibold uppercase text-[10px]">
                             Adults
                           </span>
                         </div>
@@ -458,11 +463,11 @@ const BookingPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setAdults(Math.max(1, adults - 1))}
-                            className="w-7 h-7 border-[1.5px] border-black bg-white flex items-center justify-center font-black rounded-lg cursor-pointer hover:bg-stone-100 text-sm"
+                            className="w-7 h-7 border-[1.5px] border-black bg-white flex items-center justify-center font-semibold rounded-lg cursor-pointer hover:bg-stone-100 text-sm"
                           >
                             -
                           </button>
-                          <span className="font-black text-sm w-4 text-center">
+                          <span className="font-semibold text-sm w-4 text-center">
                             {adults}
                           </span>
                           <button
@@ -470,12 +475,12 @@ const BookingPage: React.FC = () => {
                             onClick={() =>
                               setAdults(
                                 Math.min(
-                                  maxTotalGuestsAllowed - children,
+                                  maxGuestsAllowed - children,
                                   adults + 1,
                                 ),
                               )
                             }
-                            className="w-7 h-7 border-[1.5px] border-black bg-white flex items-center justify-center font-black rounded-lg cursor-pointer hover:bg-stone-100 text-sm"
+                            className="w-7 h-7 border-[1.5px] border-black bg-white flex items-center justify-center font-semibold rounded-lg cursor-pointer hover:bg-stone-100 text-sm"
                           >
                             +
                           </button>
@@ -483,10 +488,10 @@ const BookingPage: React.FC = () => {
                       </div>
                       <div className="bg-[#f5f0e8] border-[1.5px] border-black p-2.5 rounded-[14px] flex justify-between items-center">
                         <div className="flex flex-col">
-                          <span className="font-black uppercase text-[10px] leading-tight">
+                          <span className="font-semibold uppercase text-[10px] leading-tight">
                             Children
                           </span>
-                          <span className="text-[8px] font-bold text-stone-500 uppercase mt-0.5">
+                          <span className="text-[8px] font-semibold text-stone-500 uppercase mt-0.5">
                             Ages 2-12
                           </span>
                         </div>
@@ -496,11 +501,11 @@ const BookingPage: React.FC = () => {
                             onClick={() =>
                               setChildren(Math.max(0, children - 1))
                             }
-                            className="w-7 h-7 border-[1.5px] border-black bg-white flex items-center justify-center font-black rounded-lg cursor-pointer hover:bg-stone-100 text-sm"
+                            className="w-7 h-7 border-[1.5px] border-black bg-white flex items-center justify-center font-semibold rounded-lg cursor-pointer hover:bg-stone-100 text-sm"
                           >
                             -
                           </button>
-                          <span className="font-black text-sm w-4 text-center">
+                          <span className="font-semibold text-sm w-4 text-center">
                             {children}
                           </span>
                           <button
@@ -508,12 +513,12 @@ const BookingPage: React.FC = () => {
                             onClick={() =>
                               setChildren(
                                 Math.min(
-                                  maxTotalGuestsAllowed - adults,
+                                  maxGuestsAllowed - adults,
                                   children + 1,
                                 ),
                               )
                             }
-                            className="w-7 h-7 border-[1.5px] border-black bg-white flex items-center justify-center font-black rounded-lg cursor-pointer hover:bg-stone-100 text-sm"
+                            className="w-7 h-7 border-[1.5px] border-black bg-white flex items-center justify-center font-semibold rounded-lg cursor-pointer hover:bg-stone-100 text-sm"
                           >
                             +
                           </button>
@@ -524,12 +529,12 @@ const BookingPage: React.FC = () => {
 
                   {/* Info Section */}
                   <div className="space-y-4">
-                    <h3 className="font-black uppercase border-b-[1.5px] border-stone-200 pb-2 tracking-[0.2em] text-[10px] text-stone-500">
+                    <h3 className="font-semibold uppercase] border-stone-200 pb-2 tracking-[0.2em] text-[10px] text-stone-500">
                       Info
                     </h3>
                     <div className="space-y-4">
                       <div className="space-y-2">
-                        <label className="block text-[10px] font-black uppercase text-stone-600">
+                        <label className="block text-[10px] font-semibold uppercase text-stone-600">
                           Full Name
                         </label>
                         <input
@@ -537,11 +542,11 @@ const BookingPage: React.FC = () => {
                           placeholder="Your Name"
                           value={name}
                           onChange={(e) => setName(e.target.value)}
-                          className="w-full bg-[#f5f0e8] border-[1.5px] border-black px-4 py-3.5 rounded-[14px] font-black text-sm outline-none placeholder:text-stone-400"
+                          className="w-full bg-[#f5f0e8] border-[1.5px] border-black px-4 py-3.5 rounded-[14px] font-semibold text-sm outline-none placeholder:text-stone-400"
                         />
                       </div>
                       <div className="space-y-2">
-                        <label className="block text-[10px] font-black uppercase text-stone-600">
+                        <label className="block text-[10px] font-semibold uppercase text-stone-600">
                           Your Note
                         </label>
                         <textarea
@@ -549,7 +554,7 @@ const BookingPage: React.FC = () => {
                           value={note}
                           onChange={(e) => setNote(e.target.value)}
                           rows={3}
-                          className="w-full bg-[#f5f0e8] border-[1.5px] border-black px-4 py-3.5 rounded-[14px] font-black text-sm outline-none placeholder:text-stone-400 resize-none"
+                          className="w-full bg-[#f5f0e8] border-[1.5px] border-black px-4 py-3.5 rounded-[14px] font-semibold text-sm outline-none placeholder:text-stone-400 resize-none"
                         />
                       </div>
                     </div>
@@ -560,15 +565,15 @@ const BookingPage: React.FC = () => {
                   <button
                     onClick={() => {
                       if (!name.trim()) {
-                        toast.error('Mohon isi nama lengkap Anda');
+                        toast.error('Please enter your full name');
                         return;
                       }
                       setStep(2);
                     }}
-                    className="w-full sm:w-auto bg-[#ffcc00] border-[2.5px] border-black px-10 py-3.5 font-black uppercase flex items-center justify-center gap-3 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all cursor-pointer rounded-xl text-xs"
+                    className="w-full sm:w-auto bg-[#ffcc00] border-[2.5px] border-black px-10 py-3.5 font-semibold uppercase flex items-center justify-center gap-3 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all cursor-pointer rounded-xl text-xs"
                   >
                     Continue to Payment
-                    <FaArrowRight className="text-lg font-black" />
+                    <FaArrowRight className="text-lg font-semibold" />
                   </button>
                 </div>
               </div>
@@ -578,14 +583,14 @@ const BookingPage: React.FC = () => {
             <div
               className={`relative transition-all duration-300 ${step !== 2 ? 'opacity-50 grayscale pointer-events-none' : ''}`}
             >
-              <div className="absolute -top-4 -left-2 md:-left-4 bg-[#ffcc00] border-2 border-black px-4 py-1.5 font-bold uppercase text-xs shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] z-10 rounded-lg">
+              <div className="absolute -top-4 -left-2 md:-left-4 bg-[#ffcc00] border-2 border-black px-4 py-1.5 font-semibold uppercase text-xs shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] z-10 rounded-lg">
                 STEP 2
               </div>
 
               {step !== 2 ? (
                 // Locked Placeholder
                 <div className="bg-[#e8e4db] border-2 border-black p-8 md:p-10 rounded-2xl flex justify-between items-center relative overflow-hidden">
-                  <h2 className="text-2xl md:text-3xl font-black uppercase text-stone-400">
+                  <h2 className="text-2xl md:text-3xl font-semibold uppercase text-stone-400">
                     Payment
                   </h2>
                   <FaLock className="text-4xl text-stone-400" />
@@ -593,33 +598,32 @@ const BookingPage: React.FC = () => {
               ) : (
                 // Active Payment Section
                 <div className="bg-white border-2 border-black p-6 md:p-10 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] rounded-2xl space-y-8">
-                  <h2 className="text-2xl md:text-3xl font-black uppercase tracking-tight">
+                  <h2 className="text-2xl md:text-3xl font-semibold uppercase tracking-tight">
                     Payment Details
                   </h2>
 
                   {/* Wallet Balance Card */}
                   <div className="space-y-4">
-                    <h3 className="font-bold uppercase border-b-2 border-stone-100 pb-3 tracking-widest text-sm text-stone-500">
+                    <h3 className="font-semibold uppercase border-stone-100 pb-3 tracking-widest text-sm text-stone-500">
                       Sellepy Pay Wallet
                     </h3>
                     <div className="bg-[#f5f0e8] border-2 border-black p-6 rounded-xl space-y-3">
-                      <span className="block text-xs font-bold uppercase text-stone-600 leading-none">
+                      <span className="block text-xs font-semibold uppercase text-stone-600 leading-none">
                         Your Balance
                       </span>
                       <div className="flex justify-between items-center flex-wrap gap-4">
-                        <span className="text-3xl font-black tracking-tight">
+                        <span className="text-3xl font-semibold tracking-tight">
                           Rp {balance.toLocaleString('id-ID')}
                         </span>
-                        <span className="text-xs font-bold uppercase bg-black text-white px-3 py-1.5 rounded-lg tracking-widest">
+                        <span className="text-xs font-semibold uppercase bg-black text-white px-3 py-1.5 rounded-lg tracking-widest">
                           ACTIVE
                         </span>
                       </div>
                       {balance < total && (
                         <div className="bg-red-50 border-2 border-red-500 p-3 rounded-lg mt-4">
-                          <p className="text-red-600 font-bold text-xs uppercase tracking-wide flex items-center gap-2">
+                          <p className="text-red-600 font-semibold text-xs uppercase tracking-wide flex items-center gap-2">
                             <FaExclamationTriangle className="text-base" />
-                            Saldo tidak mencukupi. Sila top up saldo di
-                            dashboard Anda.
+                            Insufficient balance. Please top up your wallet in your dashboard.
                           </p>
                         </div>
                       )}
@@ -628,21 +632,21 @@ const BookingPage: React.FC = () => {
 
                   {/* Promo Code input */}
                   <div className="space-y-4">
-                    <h3 className="font-bold uppercase border-b-2 border-stone-100 pb-3 tracking-widest text-sm text-stone-500">
+                    <h3 className="font-semibold uppercase border-stone-100 pb-3 tracking-widest text-sm text-stone-500">
                       Promo / Discount Coupon
                     </h3>
                     {appliedCoupon ? (
                       <div className="bg-green-50 border-2 border-green-600 p-5 rounded-xl flex justify-between items-center shadow-[4px_4px_0px_0px_rgba(22,163,74,1)]">
                         <div className="flex items-center gap-4">
                           <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-                            <FaTag className="text-green-600 text-xl font-bold" />
+                            <FaTag className="text-green-600 text-xl font-semibold" />
                           </div>
                           <div>
-                            <span className="block font-mono font-bold text-sm text-green-700">
+                            <span className="block font-mono font-semibold text-sm text-green-700">
                               {appliedCoupon.code}
                             </span>
-                            <span className="text-xs font-bold text-green-600">
-                              Hemat Rp{' '}
+                            <span className="text-xs font-semibold text-green-600">
+                              Save Rp{' '}
                               {appliedCoupon.discountUsd.toLocaleString(
                                 'id-ID',
                               )}
@@ -651,7 +655,7 @@ const BookingPage: React.FC = () => {
                         </div>
                         <button
                           onClick={handleRemoveCoupon}
-                          className="px-3 py-1.5 border-2 border-green-600 bg-white text-green-600 rounded-lg hover:bg-green-100 transition-colors cursor-pointer font-bold text-xs uppercase"
+                          className="px-3 py-1.5 border-2 border-green-600 bg-white text-green-600 rounded-lg hover:bg-green-100 transition-colors cursor-pointer font-semibold text-xs uppercase"
                         >
                           Remove
                         </button>
@@ -663,11 +667,11 @@ const BookingPage: React.FC = () => {
                           placeholder="ENTER PROMO CODE"
                           value={couponCodeInput}
                           onChange={(e) => setCouponCodeInput(e.target.value)}
-                          className="grow bg-[#f5f0e8] border-2 border-black p-4 rounded-xl font-bold uppercase font-mono tracking-widest focus:ring-4 focus:ring-[#ffcc00]/20 outline-none placeholder:text-stone-400 placeholder:font-medium transition-all"
+                          className="grow bg-[#f5f0e8] border-2 border-black p-4 rounded-xl font-semibold uppercase font-mono tracking-widest focus:ring-4 focus:ring-[#ffcc00]/20 outline-none placeholder:text-stone-400 placeholder:font-medium transition-all"
                         />
                         <button
                           onClick={handleApplyCoupon}
-                          className="px-8 py-4 bg-black text-white font-bold uppercase text-sm border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all rounded-xl cursor-pointer"
+                          className="px-8 py-4 bg-black text-white font-semibold uppercase text-sm border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all rounded-xl cursor-pointer"
                         >
                           Apply
                         </button>
@@ -679,7 +683,7 @@ const BookingPage: React.FC = () => {
                   <div className="flex flex-col sm:flex-row gap-4 pt-6">
                     <button
                       onClick={() => setStep(1)}
-                      className="px-8 py-4 border-2 border-black font-bold uppercase text-sm flex items-center justify-center gap-2 hover:bg-stone-100 cursor-pointer shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all rounded-xl"
+                      className="px-8 py-4 border-2 border-black font-semibold uppercase text-sm flex items-center justify-center gap-2 hover:bg-stone-100 cursor-pointer shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all rounded-xl"
                     >
                       <FaArrowLeft className="text-lg" />
                       Back
@@ -687,7 +691,7 @@ const BookingPage: React.FC = () => {
                     <button
                       onClick={handleConfirmBooking}
                       disabled={balance < total}
-                      className={`grow py-4 px-6 font-bold uppercase text-sm tracking-wide border-2 border-black transition-all rounded-xl flex items-center justify-center gap-2 ${balance < total ? 'bg-stone-200 text-stone-500 cursor-not-allowed border-stone-300' : 'bg-[#ffcc00] text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-x-1 active:translate-y-1 active:shadow-none cursor-pointer'}`}
+                      className={`grow py-4 px-6 font-semibold uppercase text-sm tracking-wide border-2 border-black transition-all rounded-xl flex items-center justify-center gap-2 ${balance < total ? 'bg-stone-200 text-stone-500 cursor-not-allowed border-stone-300' : 'bg-[#ffcc00] text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-x-1 active:translate-y-1 active:shadow-none cursor-pointer'}`}
                     >
                       Confirm Booking & Pay Rp {total.toLocaleString('id-ID')}
                       <FaUserCheck className="text-lg" />
@@ -701,34 +705,34 @@ const BookingPage: React.FC = () => {
           {/* Summary Sidebar */}
           <div className="lg:col-span-1">
             <div className="bg-white border-2 border-black overflow-hidden shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] rounded-2xl sticky top-24">
-              <div className="relative h-56 border-b-2 border-black">
+              <div className="relative h-56 border-black">
                 <Image
                   src={item.image}
                   alt={item.title}
                   fill
                   style={{ objectFit: 'cover' }}
                 />
-                <div className="absolute top-4 right-4 bg-black text-white px-3 py-1.5 font-bold uppercase text-xs border-2 border-white rounded-lg shadow-sm">
+                <div className="absolute top-4 right-4 bg-black text-white px-3 py-1.5 font-semibold uppercase text-xs border-2 border-white rounded-lg shadow-sm">
                   {item.category || 'VILLA'}
                 </div>
               </div>
 
               <div className="p-6 md:p-8">
-                <h3 className="text-2xl font-black uppercase leading-tight mb-3 tracking-tight">
+                <h3 className="text-2xl font-semibold uppercase leading-tight mb-3 tracking-tight">
                   {item.title}
                 </h3>
                 <div className="flex items-center gap-2 text-stone-500 mb-8">
                   <FaMapMarkerAlt className="text-base" />
-                  <span className="text-xs font-bold uppercase tracking-widest">
+                  <span className="text-xs font-semibold uppercase tracking-widest">
                     {item.location}
                   </span>
                 </div>
 
-                <div className="space-y-4 font-bold border-t-2 border-stone-200 border-dashed pt-6 mb-6 text-sm">
+                <div className="space-y-4 font-semibold border-stone-200 border-dashed pt-6 mb-6 text-sm">
                   <div className="flex justify-between items-center text-stone-600">
                     <span>
                       Rp {pricePerNight.toLocaleString('id-ID')} × {nights}{' '}
-                      malam ({rooms} Kamar)
+                      night(s) ({rooms} Room(s))
                     </span>
                     <span className="text-black">
                       Rp {subtotal.toLocaleString('id-ID')}
@@ -736,7 +740,7 @@ const BookingPage: React.FC = () => {
                   </div>
                   <div className="flex justify-between items-center text-stone-600">
                     <span className="underline underline-offset-4 decoration-2 decoration-stone-200">
-                      Pajak & Biaya (10%)
+                      Taxes &amp; Fees (10%)
                     </span>
                     <span className="text-black">
                       Rp {taxAndFee.toLocaleString('id-ID')}
@@ -744,27 +748,27 @@ const BookingPage: React.FC = () => {
                   </div>
                   {appliedCoupon && (
                     <div className="flex justify-between items-center text-green-600 bg-green-50 p-2 -mx-2 rounded-lg">
-                      <span>Kupon ({appliedCoupon.code})</span>
-                      <span className="font-black">
+                      <span>Coupon ({appliedCoupon.code})</span>
+                      <span className="font-semibold">
                         -Rp {appliedCoupon.discountUsd.toLocaleString('id-ID')}
                       </span>
                     </div>
                   )}
                 </div>
 
-                <div className="border-t-2 border-black pt-6">
+                <div className="border-black pt-6">
                   <div className="flex justify-between items-end mb-2">
-                    <span className="text-lg font-bold uppercase">Total</span>
-                    <span className="text-3xl font-black tracking-tight">
+                    <span className="text-lg font-semibold uppercase">Total</span>
+                    <span className="text-3xl font-semibold tracking-tight">
                       Rp {total.toLocaleString('id-ID')}
                     </span>
                   </div>
-                  <p className="text-right text-[10px] font-bold uppercase text-stone-400">
+                  <p className="text-right text-[10px] font-semibold uppercase text-stone-400">
                     Includes taxes and fees
                   </p>
                 </div>
 
-                <div className="mt-8 flex justify-center gap-8 border-t-2 border-stone-100 pt-6 text-stone-400">
+                <div className="mt-8 flex justify-center gap-8 border-stone-100 pt-6 text-stone-400">
                   <FaUserCheck className="text-2xl hover:text-black transition-colors" />
                   <FaCalendarAlt className="text-2xl hover:text-black transition-colors" />
                   <FaSmile className="text-2xl hover:text-black transition-colors" />

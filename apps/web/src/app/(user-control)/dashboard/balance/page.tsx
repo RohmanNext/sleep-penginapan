@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useAuthStore } from '@/store/authStore';
 import { toast } from 'sonner';
 import api from '@/lib/api';
+import { ApiBalanceTx, ApiBooking, getErrorMessage } from '@/types/api.types';
 
 interface TransactionRecord {
   id: string;
@@ -38,20 +39,22 @@ export default function BalancePage() {
   const fetchBalanceData = useCallback(async () => {
     if (!user?.id) return;
     try {
-      const { data: balData } = await api.get(`/balances/${user.id}`);
+      const { data: balData } = await api.get<{ saldo?: number | string }>(
+        `/balances/${user.id}`,
+      );
       setBalance(Number(balData.saldo ?? 0));
     } catch {
       setBalance(0);
     }
     try {
-      const { data: txsData } = await api.get(
+      const { data: txsData } = await api.get<ApiBalanceTx[]>(
         `/transaksi-balance/user/${user.id}`,
       );
       setTransactions(
-        (txsData || []).map((t: any) => ({
+        (txsData || []).map((t) => ({
           id: t.id,
-          type: t.status === 'WITHDRAW' ? 'Tarik Tunai' : 'Top Up Saldo',
-          date: new Date(t.createdAt).toLocaleDateString('id-ID', {
+          type: t.status === 'WITHDRAW' ? 'Withdraw' : 'Top Up Balance',
+          date: new Date(t.createdAt).toLocaleDateString('en-US', {
             day: '2-digit',
             month: 'short',
             year: 'numeric',
@@ -65,14 +68,14 @@ export default function BalancePage() {
       setTransactions([]);
     }
     try {
-      const { data: bookingData } = await api.get(
+      const { data: bookingData } = await api.get<ApiBooking[]>(
         `/transaksi-penginapan/user/${user.id}`,
       );
       setPurchases(
-        (bookingData || []).map((b: any) => ({
+        (bookingData || []).map((b) => ({
           id: b.id,
-          hotelName: b.penginapan?.title || 'Penginapan',
-          date: new Date(b.createdAt).toLocaleDateString('id-ID', {
+          hotelName: b.penginapan?.title || 'Stay',
+          date: new Date(b.createdAt).toLocaleDateString('en-US', {
             day: '2-digit',
             month: 'short',
             year: 'numeric',
@@ -97,18 +100,18 @@ export default function BalancePage() {
     e.preventDefault();
     const amount = parseFloat(topupAmount);
     if (isNaN(amount) || amount <= 0) {
-      toast.error('Mohon masukkan jumlah transaksi yang valid!');
+      toast.error('Please enter a valid transaction amount!');
       return;
     }
     if (amount < MIN_NOMINAL) {
       toast.error(
-        `Nominal minimum top up adalah Rp ${MIN_NOMINAL.toLocaleString('id-ID')}.`,
+        `Minimum top up amount is Rp ${MIN_NOMINAL.toLocaleString('en-US')}.`,
       );
       return;
     }
     if (amount > MAX_NOMINAL) {
       toast.error(
-        `Nominal maksimum top up adalah Rp ${MAX_NOMINAL.toLocaleString('id-ID')}.`,
+        `Maximum top up amount is Rp ${MAX_NOMINAL.toLocaleString('en-US')}.`,
       );
       return;
     }
@@ -118,55 +121,55 @@ export default function BalancePage() {
       await api.post('/transaksi-balance', {
         userId: user.id,
         nominal: amount,
-        metodePembayaran: 'Sellepy Pay Wallet',
+        metodePembayaran: 'Sleeppy Pay Wallet',
       });
 
-      toast.success('Top Up Berhasil!', {
-        description: `Rp ${amount.toLocaleString('id-ID')} telah ditambahkan ke wallet Anda.`,
+      toast.success('Top Up Successful!', {
+        description: `Rp ${amount.toLocaleString('en-US')} has been added to your wallet.`,
       });
       setTopupAmount('');
       fetchBalanceData();
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'Gagal melakukan top up');
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, 'Failed to process top up'));
     }
   };
 
-  const handleTarikTunai = async () => {
+  const handleWithdraw = async () => {
     const amount = parseFloat(topupAmount);
     if (isNaN(amount) || amount <= 0) {
-      toast.error('Mohon masukkan jumlah penarikan yang valid!');
+      toast.error('Please enter a valid withdrawal amount!');
       return;
     }
     if (amount < MIN_NOMINAL) {
       toast.error(
-        `Nominal minimum tarik tunai adalah Rp ${MIN_NOMINAL.toLocaleString('id-ID')}.`,
+        `Minimum withdrawal amount is Rp ${MIN_NOMINAL.toLocaleString('en-US')}.`,
       );
       return;
     }
     if (amount > MAX_NOMINAL) {
       toast.error(
-        `Nominal maksimum tarik tunai adalah Rp ${MAX_NOMINAL.toLocaleString('id-ID')}.`,
+        `Maximum withdrawal amount is Rp ${MAX_NOMINAL.toLocaleString('en-US')}.`,
       );
       return;
     }
     if (!user) return;
     if (amount > balance) {
-      toast.error('Saldo tidak mencukupi untuk penarikan ini.');
+      toast.error('Insufficient balance for this withdrawal.');
       return;
     }
     try {
       await api.post('/transaksi-balance/withdraw', {
         userId: user.id,
         nominal: amount,
-        metodePembayaran: 'TARIK TUNAI',
+        metodePembayaran: 'WITHDRAW',
       });
-      toast.success('Tarik Tunai Berhasil!', {
-        description: `Rp ${amount.toLocaleString('id-ID')} telah ditarik dari wallet Anda.`,
+      toast.success('Withdrawal Successful!', {
+        description: `Rp ${amount.toLocaleString('en-US')} has been withdrawn from your wallet.`,
       });
       setTopupAmount('');
       fetchBalanceData();
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'Gagal melakukan penarikan');
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, 'Failed to process withdrawal'));
     }
   };
 
@@ -182,27 +185,27 @@ export default function BalancePage() {
           <div className="absolute bottom-[-30px] right-[60px] w-16 h-16 bg-[#ffcc00]/8 rounded-full pointer-events-none" />
           <div className="flex justify-between items-start z-10">
             <div>
-              <p className="text-[9px] font-black uppercase text-[#ffcc00] tracking-widest leading-none">
-                Dompet Saya
+              <p className="text-[9px] font-semibold uppercase text-[#ffcc00] tracking-widest leading-none">
+                My Wallet
               </p>
-              <h4 className="text-xs font-bold text-white/70 uppercase mt-1">
+              <h4 className="text-xs font-semibold text-white/70 uppercase mt-1">
                 Sleeppy Wallet Card
               </h4>
             </div>
           </div>
           <div className="z-10 mt-6">
-            <p className="text-[8px] font-black uppercase text-white/50 leading-none">
-              Saldo Tersedia
+            <p className="text-[8px] font-semibold uppercase text-white/50 leading-none">
+              Available Balance
             </p>
-            <p className="text-4xl font-black text-white mt-1 leading-none">
-              Rp {balance.toLocaleString('id-ID')}
+            <p className="text-4xl font-semibold text-white mt-1 leading-none">
+              Rp {balance.toLocaleString('en-US')}
             </p>
           </div>
-          <div className="flex justify-between items-center z-10 border-t border-white/10 pt-4 mt-4">
+          <div className="flex justify-between items-center z-10 pt-4 mt-4">
             <span className="font-mono text-[9px] opacity-60">
               **** **** **** {user.id.slice(-4) || '8899'}
             </span>
-            <span className="text-[8px] font-black uppercase bg-[#ffcc00] text-black px-2 py-0.5 rounded">
+            <span className="text-[8px] font-semibold uppercase bg-[#ffcc00] text-black px-2 py-0.5 rounded">
               Active
             </span>
           </div>
@@ -211,17 +214,17 @@ export default function BalancePage() {
         {/* Top Up Panel */}
         <div className="md:col-span-6 bg-white border-[3px] border-black p-6 rounded-2xl shadow-[6px_6px_0px_0px_black] flex flex-col justify-between">
           <div>
-            <h3 className="font-black text-base uppercase leading-none tracking-tight">
-              Kelola Saldo Wallet
+            <h3 className="font-semibold text-base uppercase leading-none tracking-tight">
+              Manage Wallet Balance
             </h3>
-            <p className="text-[9px] text-stone-400 font-bold uppercase mt-1">
-              Lakukan pengisian saldo atau penarikan tunai secara cepat!
+            <p className="text-[9px] text-stone-400 font-semibold uppercase mt-1">
+              Top up your balance or withdraw funds quickly!
             </p>
           </div>
           <form onSubmit={handleBalanceAction} className="space-y-4 mt-4">
             <div>
-              <label className="block text-[8px] font-black uppercase text-stone-500 mb-1.5">
-                Jumlah (Rp) — Min: 10.000 / Maks: 12.000.000.000
+              <label className="block text-[8px] font-semibold uppercase text-stone-500 mb-1.5">
+                Amount (Rp) — Min: 10,000 / Max: 12,000,000,000
               </label>
               <input
                 required
@@ -231,8 +234,8 @@ export default function BalancePage() {
                 step="any"
                 value={topupAmount}
                 onChange={(e) => setTopupAmount(e.target.value)}
-                placeholder="Contoh: 100000"
-                className="w-full bg-stone-50 border-2 border-black p-3 font-black text-xs rounded-xl outline-none focus:bg-white transition-colors"
+                placeholder="Example: 100000"
+                className="w-full bg-stone-50 border-2 border-black p-3 font-semibold text-xs rounded-xl outline-none focus:bg-white transition-colors"
               />
             </div>
             <div className="flex gap-2 flex-wrap">
@@ -241,25 +244,25 @@ export default function BalancePage() {
                   key={preset}
                   type="button"
                   onClick={() => setTopupAmount(preset.toString())}
-                  className="bg-stone-100 hover:bg-[#ffcc00] border border-black px-3 py-1 rounded-lg font-black text-[9px] uppercase transition-all cursor-pointer"
+                  className="bg-stone-100 hover:bg-[#ffcc00] border border-black px-3 py-1 rounded-lg font-semibold text-[9px] uppercase transition-all cursor-pointer"
                 >
-                  +Rp {preset.toLocaleString('id-ID')}
+                  +Rp {preset.toLocaleString('en-US')}
                 </button>
               ))}
             </div>
             <div className="flex gap-2 pt-1">
               <button
                 type="submit"
-                className="flex-1 border-2 border-black py-2.5 font-black uppercase text-[10px] tracking-wider rounded-xl shadow-[3px_3px_0px_0px_black] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all cursor-pointer text-white bg-[#0055ff] hover:bg-[#3377ff]"
+                className="flex-1 border-2 border-black py-2.5 font-semibold uppercase text-[10px] tracking-wider rounded-xl shadow-[3px_3px_0px_0px_black] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all cursor-pointer text-white bg-[#0055ff] hover:bg-[#3377ff]"
               >
                 💰 Top Up
               </button>
               <button
                 type="button"
-                onClick={handleTarikTunai}
-                className="flex-1 border-2 border-black py-2.5 font-black uppercase text-[10px] tracking-wider rounded-xl shadow-[3px_3px_0px_0px_black] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all cursor-pointer text-white bg-[#e63b2e] hover:bg-[#ff4d4d]"
+                onClick={handleWithdraw}
+                className="flex-1 border-2 border-black py-2.5 font-semibold uppercase text-[10px] tracking-wider rounded-xl shadow-[3px_3px_0px_0px_black] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all cursor-pointer text-white bg-[#e63b2e] hover:bg-[#ff4d4d]"
               >
-                🏦 Tarik Tunai
+                🏦 Withdraw
               </button>
             </div>
           </form>
@@ -268,27 +271,27 @@ export default function BalancePage() {
 
       {/* Transaction History Table */}
       <div className="bg-white border-[3px] border-black rounded-2xl shadow-[6px_6px_0px_0px_black] overflow-hidden">
-        <div className="p-5 border-b-[3px] border-black bg-stone-50 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div className="p-5] border-black bg-stone-50 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <h3 className="font-black text-lg uppercase leading-none">
-              Riwayat Transaksi
+            <h3 className="font-semibold text-lg uppercase leading-none">
+              Transaction History
             </h3>
-            <p className="text-[9px] text-stone-400 font-bold uppercase mt-1">
-              Daftar mutasi saldo dan pemesanan penginapan Anda
+            <p className="text-[9px] text-stone-400 font-semibold uppercase mt-1">
+              Your wallet mutations and stay booking history
             </p>
           </div>
           <div className="flex gap-2">
             <button
               onClick={() => setBalanceHistoryTab('balance')}
-              className={`px-4 py-1.5 font-black uppercase text-[9px] tracking-wider rounded-xl border-2 transition-all cursor-pointer ${balanceHistoryTab === 'balance' ? 'bg-black text-white border-black shadow-[2px_2px_0px_0px_black]' : 'bg-white text-black hover:bg-stone-50 border-black/10'}`}
+              className={`px-4 py-1.5 font-semibold uppercase text-[9px] tracking-wider rounded-xl border-2 transition-all cursor-pointer ${balanceHistoryTab === 'balance' ? 'bg-black text-white border-black shadow-[2px_2px_0px_0px_black]' : 'bg-white text-black hover:bg-stone-50 border-black/10'}`}
             >
-              💼 Mutasi ({transactions.length})
+              💼 Mutations ({transactions.length})
             </button>
             <button
               onClick={() => setBalanceHistoryTab('hotels')}
-              className={`px-4 py-1.5 font-black uppercase text-[9px] tracking-wider rounded-xl border-2 transition-all cursor-pointer ${balanceHistoryTab === 'hotels' ? 'bg-black text-white border-black shadow-[2px_2px_0px_0px_black]' : 'bg-white text-black hover:bg-stone-50 border-black/10'}`}
+              className={`px-4 py-1.5 font-semibold uppercase text-[9px] tracking-wider rounded-xl border-2 transition-all cursor-pointer ${balanceHistoryTab === 'hotels' ? 'bg-black text-white border-black shadow-[2px_2px_0px_0px_black]' : 'bg-white text-black hover:bg-stone-50 border-black/10'}`}
             >
-              🏨 Pemesanan ({purchases.length})
+              🏨 Bookings ({purchases.length})
             </button>
           </div>
         </div>
@@ -297,11 +300,11 @@ export default function BalancePage() {
           {balanceHistoryTab === 'balance' ? (
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="bg-black text-white text-[9px] font-black uppercase tracking-wider border-b-[3px] border-black">
+                <tr className="bg-black text-white text-[9px] font-semibold uppercase tracking-wider] border-black">
                   <th className="p-4">Transaction ID</th>
-                  <th className="p-4">Jenis Transaksi</th>
-                  <th className="p-4">Tanggal</th>
-                  <th className="p-4">Jumlah</th>
+                  <th className="p-4">Transaction Type</th>
+                  <th className="p-4">Date</th>
+                  <th className="p-4">Amount</th>
                   <th className="p-4 text-center">Status</th>
                 </tr>
               </thead>
@@ -311,29 +314,29 @@ export default function BalancePage() {
                   .map((tx) => (
                     <tr
                       key={tx.id}
-                      className="border-b-2 border-black/10 last:border-0 hover:bg-stone-50/50 transition-colors"
+                      className="border-black/10 last:border-0 hover:bg-stone-50/50 transition-colors"
                     >
-                      <td className="p-4 font-mono font-black text-[10px]">
+                      <td className="p-4 font-mono font-semibold text-[10px]">
                         {tx.id}
                       </td>
-                      <td className="p-4 font-black uppercase text-xs">
+                      <td className="p-4 font-semibold uppercase text-xs">
                         {tx.type}
                       </td>
-                      <td className="p-4 text-xs font-bold text-stone-500">
+                      <td className="p-4 text-xs font-semibold text-stone-500">
                         {tx.date}
                       </td>
                       <td
-                        className={`p-4 font-black text-sm ${tx.isWithdraw ? 'text-red-500' : 'text-green-600'}`}
+                        className={`p-4 font-semibold text-sm ${tx.isWithdraw ? 'text-red-500' : 'text-green-600'}`}
                       >
-                        {tx.isWithdraw ? '-' : '+'}${tx.amount.toFixed(2)}
+                        {tx.isWithdraw ? '-' : '+'}Rp {tx.amount.toLocaleString('en-US')}
                       </td>
                       <td className="p-4 text-center">
                         {tx.isWithdraw ? (
-                          <span className="bg-red-100 border border-red-400 text-red-600 px-2.5 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider">
+                          <span className="bg-red-100 border border-red-400 text-red-600 px-2.5 py-0.5 rounded-full text-[8px] font-semibold uppercase tracking-wider">
                             WITHDRAW
                           </span>
                         ) : (
-                          <span className="bg-[#00d084]/20 border border-[#00d084] text-[#00a86b] px-2.5 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider">
+                          <span className="bg-[#00d084]/20 border border-[#00d084] text-[#00a86b] px-2.5 py-0.5 rounded-full text-[8px] font-semibold uppercase tracking-wider">
                             SUCCESS
                           </span>
                         )}
@@ -345,11 +348,11 @@ export default function BalancePage() {
           ) : (
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="bg-black text-white text-[9px] font-black uppercase tracking-wider border-b-[3px] border-black">
+                <tr className="bg-black text-white text-[9px] font-semibold uppercase tracking-wider] border-black">
                   <th className="p-4">Booking ID</th>
-                  <th className="p-4">Penginapan / Hotel</th>
-                  <th className="p-4">Tanggal</th>
-                  <th className="p-4">Harga</th>
+                  <th className="p-4">Stay / Hotel</th>
+                  <th className="p-4">Date</th>
+                  <th className="p-4">Price</th>
                   <th className="p-4 text-center">Status</th>
                 </tr>
               </thead>
@@ -359,22 +362,22 @@ export default function BalancePage() {
                   .map((rec) => (
                     <tr
                       key={rec.id}
-                      className="border-b-2 border-black/10 last:border-0 hover:bg-stone-50/50 transition-colors"
+                      className="border-black/10 last:border-0 hover:bg-stone-50/50 transition-colors"
                     >
-                      <td className="p-4 font-mono font-black text-[10px]">
+                      <td className="p-4 font-mono font-semibold text-[10px]">
                         {rec.id}
                       </td>
-                      <td className="p-4 font-black uppercase text-xs">
+                      <td className="p-4 font-semibold uppercase text-xs">
                         {rec.hotelName}
                       </td>
-                      <td className="p-4 text-xs font-bold text-stone-500">
+                      <td className="p-4 text-xs font-semibold text-stone-500">
                         {rec.date}
                       </td>
-                      <td className="p-4 font-black text-sm text-red-500">
-                        -Rp {rec.price.toLocaleString('id-ID')}
+                      <td className="p-4 font-semibold text-sm text-red-500">
+                        -Rp {rec.price.toLocaleString('en-US')}
                       </td>
                       <td className="p-4 text-center">
-                        <span className="bg-[#00d084]/20 border border-[#00d084] text-[#00a86b] px-2.5 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider">
+                        <span className="bg-[#00d084]/20 border border-[#00d084] text-[#00a86b] px-2.5 py-0.5 rounded-full text-[8px] font-semibold uppercase tracking-wider">
                           {rec.status}
                         </span>
                       </td>
@@ -385,19 +388,19 @@ export default function BalancePage() {
           )}
         </div>
 
-        <div className="p-4 border-t-[3px] border-black bg-stone-50 flex justify-between items-center">
+        <div className="p-4] border-black bg-stone-50 flex justify-between items-center">
           {balanceHistoryTab === 'balance' ? (
             <>
               <button
                 type="button"
                 disabled={txPage === 1}
                 onClick={() => setTxPage((p) => Math.max(1, p - 1))}
-                className="px-3 py-1.5 border-2 border-black rounded-lg font-black text-[9px] uppercase bg-white disabled:opacity-40 shadow-[1.5px_1.5px_0px_0px_black] active:shadow-none active:translate-x-0.5 active:translate-y-0.5 transition-all cursor-pointer"
+                className="px-3 py-1.5 border-2 border-black rounded-lg font-semibold text-[9px] uppercase bg-white disabled:opacity-40 shadow-[1.5px_1.5px_0px_0px_black] active:shadow-none active:translate-x-0.5 active:translate-y-0.5 transition-all cursor-pointer"
               >
-                Sebelumnya
+                Previous
               </button>
-              <span className="font-black text-[10px] uppercase">
-                Halaman {txPage} dari{' '}
+              <span className="font-semibold text-[10px] uppercase">
+                Page {txPage} of{' '}
                 {Math.ceil(transactions.length / txsPerPage) || 1}
               </span>
               <button
@@ -411,9 +414,9 @@ export default function BalancePage() {
                     ),
                   )
                 }
-                className="px-3 py-1.5 border-2 border-black rounded-lg font-black text-[9px] uppercase bg-white disabled:opacity-40 shadow-[1.5px_1.5px_0px_0px_black] active:shadow-none active:translate-x-0.5 active:translate-y-0.5 transition-all cursor-pointer"
+                className="px-3 py-1.5 border-2 border-black rounded-lg font-semibold text-[9px] uppercase bg-white disabled:opacity-40 shadow-[1.5px_1.5px_0px_0px_black] active:shadow-none active:translate-x-0.5 active:translate-y-0.5 transition-all cursor-pointer"
               >
-                Selanjutnya
+                Next
               </button>
             </>
           ) : (
@@ -422,12 +425,12 @@ export default function BalancePage() {
                 type="button"
                 disabled={purchPage === 1}
                 onClick={() => setPurchPage((p) => Math.max(1, p - 1))}
-                className="px-3 py-1.5 border-2 border-black rounded-lg font-black text-[9px] uppercase bg-white disabled:opacity-40 shadow-[1.5px_1.5px_0px_0px_black] active:shadow-none active:translate-x-0.5 active:translate-y-0.5 transition-all cursor-pointer"
+                className="px-3 py-1.5 border-2 border-black rounded-lg font-semibold text-[9px] uppercase bg-white disabled:opacity-40 shadow-[1.5px_1.5px_0px_0px_black] active:shadow-none active:translate-x-0.5 active:translate-y-0.5 transition-all cursor-pointer"
               >
-                Sebelumnya
+                Previous
               </button>
-              <span className="font-black text-[10px] uppercase">
-                Halaman {purchPage} dari{' '}
+              <span className="font-semibold text-[10px] uppercase">
+                Page {purchPage} of{' '}
                 {Math.ceil(purchases.length / txsPerPage) || 1}
               </span>
               <button
@@ -438,9 +441,9 @@ export default function BalancePage() {
                     Math.min(Math.ceil(purchases.length / txsPerPage), p + 1),
                   )
                 }
-                className="px-3 py-1.5 border-2 border-black rounded-lg font-black text-[9px] uppercase bg-white disabled:opacity-40 shadow-[1.5px_1.5px_0px_0px_black] active:shadow-none active:translate-x-0.5 active:translate-y-0.5 transition-all cursor-pointer"
+                className="px-3 py-1.5 border-2 border-black rounded-lg font-semibold text-[9px] uppercase bg-white disabled:opacity-40 shadow-[1.5px_1.5px_0px_0px_black] active:shadow-none active:translate-x-0.5 active:translate-y-0.5 transition-all cursor-pointer"
               >
-                Selanjutnya
+                Next
               </button>
             </>
           )}

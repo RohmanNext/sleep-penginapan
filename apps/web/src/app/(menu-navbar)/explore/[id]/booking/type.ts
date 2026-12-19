@@ -1,3 +1,5 @@
+import type { ApiRoom } from '@/types/api.types';
+
 export type Item = {
   id: string;
   title: string;
@@ -9,5 +11,5 @@ export type Item = {
   description: string;
   category?: string;
   kamarId?: string;
-  kamarList?: any[];
+  kamarList?: ApiRoom[];
 };

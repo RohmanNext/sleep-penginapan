@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { X } from "lucide-react";
+import { Cookie, X } from "lucide-react";
 import { setCookie, getCookie } from "@/lib/cookies";
 import { toast } from "sonner";
 
@@ -23,16 +23,16 @@ export default function CookieConsent() {
   const handleAccept = () => {
     setCookie("cookie_consent_accepted", "true", 365);
     setIsVisible(false);
-    toast.success("Cookie diterima! Preferensi pencarian Anda akan disimpan dengan aman.", {
-      description: "Terima kasih telah menyetujui kebijakan cookie kami.",
+    toast.success("Cookies accepted! Your search preferences will be saved safely.", {
+      description: "Thank you for accepting our cookie policy.",
     });
   };
 
   const handleDecline = () => {
     setCookie("cookie_consent_accepted", "false", 30);
     setIsVisible(false);
-    toast.info("Cookie ditolak.", {
-      description: "Preferensi pencarian Anda tidak akan disimpan setelah sesi berakhir.",
+    toast.info("Cookies declined.", {
+      description: "Your search preferences will not be saved after your session ends.",
     });
   };
 
@@ -43,56 +43,43 @@ export default function CookieConsent() {
   if (!isVisible) return null;
 
   return (
-    <div className="fixed bottom-6 right-6 z-9999 max-w-115 w-[calc(100%-32px)] animate-in fade-in slide-in-from-bottom-5 duration-300 font-['Space_Grotesk']">
-      <div className="bg-white border-[3px] border-black rounded-2xl shadow-[6px_6px_0px_0px_black] p-5 relative overflow-hidden flex flex-col sm:flex-row gap-4 items-center">
+    <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-9999 sm:max-w-sm sm:w-[calc(100%-32px)] animate-in fade-in slide-in-from-bottom-5 duration-300 font-jakarta">
+      <div className="bg-white border-2 border-black/90 rounded-2xl shadow-[4px_4px_0px_0px_#1a1a1a] p-4 sm:p-5 relative overflow-hidden flex flex-col sm:flex-row gap-3 sm:gap-3.5 items-center sm:items-start">
         
         {/* Close Button */}
         <button 
           onClick={handleClose}
           className="absolute top-3 right-3 text-stone-400 hover:text-black transition-colors cursor-pointer"
-          aria-label="Tutup"
+          aria-label="Close"
         >
-          <X className="w-4 h-4 stroke-[3px]" />
+          <X className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2]" />
         </button>
 
-        {/* SVG Cookie Illustration (Premium Neobrutalist design matching references perfectly) */}
-        <div className="shrink-0 flex items-center justify-center bg-amber-50 border-[3px] border-black rounded-2xl p-2.5 shadow-[3px_3px_0px_0px_black]">
-          <svg width="64" height="64" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-[2.5px_2.5px_0px_rgba(0,0,0,1)]">
-            {/* Cookie Base */}
-            <circle cx="50" cy="50" r="42" fill="#d4a373" stroke="#1a1a1a" stroke-width="4"/>
-            {/* Chocolate Chips */}
-            <circle cx="35" cy="35" r="7.5" fill="#603813" stroke="#1a1a1a" stroke-width="3"/>
-            <circle cx="65" cy="42" r="8" fill="#603813" stroke="#1a1a1a" stroke-width="3"/>
-            <circle cx="48" cy="65" r="6.5" fill="#603813" stroke="#1a1a1a" stroke-width="3"/>
-            <circle cx="32" cy="60" r="5" fill="#603813" stroke="#1a1a1a" stroke-width="3"/>
-            <circle cx="67" cy="65" r="5.5" fill="#603813" stroke="#1a1a1a" stroke-width="3"/>
-            {/* Tiny crumbs/details */}
-            <circle cx="52" cy="22" r="2.5" fill="#603813"/>
-            <circle cx="78" cy="53" r="2" fill="#603813"/>
-            <circle cx="23" cy="46" r="2" fill="#603813"/>
-          </svg>
+        {/* Minimal Cookie Icon */}
+        <div className="shrink-0 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center bg-stone-100 border border-black/15 rounded-xl text-[#1a1a1a]">
+          <Cookie className="w-5 h-5 stroke-[1.75]" />
         </div>
 
         {/* Content & Actions */}
-        <div className="flex-1 flex flex-col text-center sm:text-left pr-4">
-          <h4 className="text-base font-black text-black uppercase tracking-tight mb-1">
-            We use Cookies! 🍪
+        <div className="flex-1 flex flex-col text-center sm:text-left sm:pr-4 w-full min-w-0 font-jakarta">
+          <h4 className="font-jakarta! text-[13px] sm:text-sm font-semibold text-[#1a1a1a] leading-snug mb-0.5">
+            We use cookies
           </h4>
-          <p className="text-[11px] font-bold text-stone-500 leading-relaxed mb-3.5">
-            Kami menggunakan cookie untuk menyimpan preferensi pencarian dan memaksimalkan pengalaman liburan Anda.
+          <p className="font-jakarta text-[11px] sm:text-xs font-normal text-stone-500 leading-relaxed mb-3 sm:mb-3.5">
+            Saves your stay search preferences.
           </p>
-          <div className="flex gap-2.5 w-full">
+          <div className="flex gap-2 w-full">
             <button
               onClick={handleDecline}
-              className="flex-1 px-3 py-2 border-2 border-black rounded-xl text-[10px] font-black uppercase tracking-widest bg-white hover:bg-stone-50 active:translate-y-0.5 shadow-[2px_2px_0px_0px_black] active:shadow-[0px_0px_0px_0px_black] transition-all cursor-pointer text-center text-black"
+              className="font-jakarta flex-1 px-2.5 py-1.5 sm:px-3 sm:py-1.5 border border-black/20 rounded-lg text-[10px] sm:text-[11px] font-medium bg-white hover:bg-stone-50 active:translate-y-px transition-all cursor-pointer text-center text-stone-700"
             >
               Decline
             </button>
             <button
               onClick={handleAccept}
-              className="flex-[1.5] px-3 py-2 border-2 border-black rounded-xl text-[10px] font-black uppercase tracking-widest bg-[#ffcc00] hover:bg-[#ffdd33] active:translate-y-0.5 shadow-[2px_2px_0px_0px_black] active:shadow-[0px_0px_0px_0px_black] transition-all cursor-pointer text-center text-black"
+              className="font-jakarta flex-[1.3] px-2.5 py-1.5 sm:px-3 sm:py-1.5 border border-black rounded-lg text-[10px] sm:text-[11px] font-medium bg-[#ffcc00] hover:bg-[#ffdd33] active:translate-y-px transition-all cursor-pointer text-center text-[#1a1a1a]"
             >
-              Accept cookies
+              Accept
             </button>
           </div>
         </div>

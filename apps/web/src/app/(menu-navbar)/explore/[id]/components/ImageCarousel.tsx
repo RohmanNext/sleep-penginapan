@@ -42,13 +42,13 @@ export const ImageCarousel: React.FC<ImageCarouselProps> = ({
               onClick={onPrev}
               className="cursor-pointer absolute left-4 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center bg-white border-2 border-black rounded-full hover:bg-stone-50 transition-colors shadow-[2px_2px_0px_0px_black] active:scale-95 active:shadow-none z-10"
             >
-              <FaChevronLeft className="text-sm font-black" />
+              <FaChevronLeft className="text-sm font-semibold" />
             </button>
             <button
               onClick={onNext}
               className="cursor-pointer absolute right-4 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center bg-white border-2 border-black rounded-full hover:bg-stone-50 transition-colors shadow-[2px_2px_0px_0px_black] active:scale-95 active:shadow-none z-10"
             >
-              <FaChevronRight className="text-sm font-black" />
+              <FaChevronRight className="text-sm font-semibold" />
             </button>
             <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-black/45 backdrop-blur-md px-3 py-1.5 rounded-full border-2 border-white/20 z-10">
               {item.gallery.map((_, idx) => (
@@ -90,8 +90,8 @@ export const ImageCarousel: React.FC<ImageCarouselProps> = ({
           />
           <div className="absolute inset-0 bg-black/45 group-hover:bg-black/55 transition-colors flex flex-col items-center justify-center text-white p-2">
             <FaImages className="text-3xl mb-1 font-medium select-none" />
-            <span className="text-[10px] font-black uppercase tracking-wider text-center drop-shadow-md">
-              Lihat semua {item.gallery?.length ?? 4} foto
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-center drop-shadow-md">
+              View all {item.gallery?.length ?? 4} photos
             </span>
           </div>
         </div>

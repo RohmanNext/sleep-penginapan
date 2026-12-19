@@ -8,7 +8,7 @@ import AuthProvider from "./(user-control)/oauth/AuthProvider";
 import CookieConsent from "@/components/byMe/CookieConsent";
 
 import { Toaster } from "sonner";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
 
 export const metadata: Metadata = {
   title: "Sleep.",
@@ -27,6 +27,13 @@ const spaceGrotesk = Space_Grotesk({
   display: "optional",
 });
 
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-plus-jakarta",
+  display: "swap",
+});
+
 const RootLayout: React.FC<
   Readonly<{
     children: React.ReactNode;
@@ -35,7 +42,7 @@ const RootLayout: React.FC<
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${spaceGrotesk.variable}`}
+      className={`${inter.variable} ${spaceGrotesk.variable} ${plusJakartaSans.variable}`}
     >
       <body className="bg-[#f5f0e8] text-[#1a1a1a] min-h-screen flex flex-col antialiased">
         <AuthProvider>

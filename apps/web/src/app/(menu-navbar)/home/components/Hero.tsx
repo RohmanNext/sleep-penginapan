@@ -35,19 +35,19 @@ const PROVINCES_BY_COUNTRY = [
     country: "Indonesia",
     provinces: [
       { name: "Bali", districts: ["Ubud", "Kuta", "Seminyak", "Canggu", "Nusa Dua"] },
-      { name: "Jawa Barat", districts: ["Lembang", "Dago", "Ciumbuleuit", "Cicendo", "Padjajaran"] },
+      { name: "West Java", districts: ["Lembang", "Dago", "Ciumbuleuit", "Cicendo", "Padjajaran"] },
       { name: "Yogyakarta", districts: ["Malioboro", "Kaliurang", "Prawirotaman", "Sleman"] },
       { name: "DKI Jakarta", districts: ["Menteng", "Kemang", "Senayan", "PIK", "Kelapa Gading"] }
     ]
   },
   {
-    country: "Jepang",
+    country: "Japan",
     provinces: [
       { name: "Tokyo", districts: ["Shibuya", "Shinjuku", "Ginza", "Akihabara"] }
     ]
   },
   {
-    country: "Korea Selatan",
+    country: "South Korea",
     provinces: [
       { name: "Seoul", districts: ["Gangnam", "Hongdae", "Myeongdong", "Itaewon"] }
     ]
@@ -71,7 +71,7 @@ const Hero1: React.FC = () => {
     to: undefined,
   });
   const [hasSelectedDates, setHasSelectedDates] = useState(false);
-  const [pickingFrom, setPickingFrom] = useState(true); // true = pilih check-in, false = pilih check-out
+  const [pickingFrom, setPickingFrom] = useState(true); // true = pick check-in, false = pick check-out
   const [displayMonth, setDisplayMonth] = useState<Date>(new Date());
   const [hasSelectedGuests, setHasSelectedGuests] = useState(false);
 
@@ -123,7 +123,7 @@ const Hero1: React.FC = () => {
     if (!selected) return;
     
     if (pickingFrom) {
-      // Klik pertama = check-in
+      // First click = check-in
       setDate({ from: selected, to: undefined });
       setHasSelectedDates(false);
       setPickingFrom(false);
@@ -133,10 +133,10 @@ const Hero1: React.FC = () => {
       setDisplayMonth(newDisplayMonth);
       eraseCookie("hero_booking_dates");
     } else {
-      // Klik kedua = check-out
-      // Check-out harus lebih besar atau sama dengan check-in (tidak boleh lebih kecil)
+      // Second click = check-out
+      // Check-out must be greater than or equal to check-in
       if (selected < (date.from as Date)) {
-        // Jika klik tanggal sebelum from → reset dan mulai ulang dari check-in baru
+        // If clicking a date before from, reset and start from new check-in
         setDate({ from: selected, to: undefined });
         setPickingFrom(false);
         const newDisplayMonth = new Date(selected);
@@ -144,11 +144,11 @@ const Hero1: React.FC = () => {
         setDisplayMonth(newDisplayMonth);
         return;
       }
-      // Valid check-out date (lebih besar atau sama dengan check-in)
+      // Valid check-out date (>= check-in)
       const newDate = { from: date.from, to: selected };
       setDate(newDate);
       setHasSelectedDates(true);
-      setPickingFrom(true); // reset untuk sesi berikutnya
+      setPickingFrom(true); // reset for next session
       setCookie("hero_booking_dates", JSON.stringify(newDate));
     }
   };
@@ -217,7 +217,7 @@ const Hero1: React.FC = () => {
         {/* Content Wrapper */}
         <div className="relative z-20 h-full flex flex-col justify-center items-center text-center px-4">
 <h1
-  className="text-5xl md:text-7xl font-black text-white/80 uppercase tracking-tighter mb-10 leading-none backdrop-filter-sm"
+  className="text-5xl md:text-7xl font-semibold text-white/80 uppercase tracking-tighter mb-10 leading-none backdrop-filter-sm"
   style={{ textShadow: '4px 4px 0px #1a1a1a' }}
 >
   Discover Your<br/>
@@ -242,8 +242,8 @@ const Hero1: React.FC = () => {
                         <MapPin className="w-4.5 h-4.5 stroke-[2.5px]" />
                       </div>
                       <div className="flex flex-col text-left">
-                        <span className="text-[8px] font-black text-stone-500 uppercase tracking-widest mb-0.5">Destination</span>
-                        <span className="text-black font-black text-xs uppercase tracking-tight truncate leading-none">
+                        <span className="text-[8px] font-semibold text-stone-500 uppercase tracking-widest mb-0.5">Destination</span>
+                        <span className="text-black font-semibold text-xs uppercase tracking-tight truncate leading-none">
                           {destination || "Where to?"}
                         </span>
                       </div>
@@ -256,9 +256,9 @@ const Hero1: React.FC = () => {
                           <Button 
                             variant="outline" 
                             onClick={() => setSelectedProvince(null)}
-                            className="rounded-xl border-[2.5px] border-black bg-stone-200 hover:bg-stone-300 text-black font-black uppercase text-[10px] h-10 px-4 shadow-[2.5px_2.5px_0px_0px_black] active:translate-x-px active:translate-y-px active:shadow-[1px_1px_0px_0px_black] transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
+                            className="rounded-xl border-[2.5px] border-black bg-stone-200 hover:bg-stone-300 text-black font-semibold uppercase text-[10px] h-10 px-4 shadow-[2.5px_2.5px_0px_0px_black] active:translate-x-px active:translate-y-px active:shadow-[1px_1px_0px_0px_black] transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
                           >
-                            <ChevronLeft className="text-sm font-black" />
+                            <ChevronLeft className="text-sm font-semibold" />
                             Back
                           </Button>
                         ) : (
@@ -269,7 +269,7 @@ const Hero1: React.FC = () => {
                               setCookie("hero_destination", "All");
                               setIsDestOpen(false); 
                             }}
-                            className="w-full justify-start gap-3 rounded-xl border-2 border-black bg-[#ffcc00] hover:bg-[#ffdd33] text-black font-black uppercase text-xs h-10 shadow-[2px_2px_0px_0px_black] active:translate-x-px active:translate-y-px active:shadow-[1px_1px_0px_0px_black] transition-all cursor-pointer"
+                            className="w-full justify-start gap-3 rounded-xl border-2 border-black bg-[#ffcc00] hover:bg-[#ffdd33] text-black font-semibold uppercase text-xs h-10 shadow-[2px_2px_0px_0px_black] active:translate-x-px active:translate-y-px active:shadow-[1px_1px_0px_0px_black] transition-all cursor-pointer"
                           >
                             <Navigation className="w-4 h-4 stroke-[2.5px]" />
                             All
@@ -280,14 +280,14 @@ const Hero1: React.FC = () => {
                         <CommandInput placeholder="Search destination..." className="h-10 border-none my-1 border-black/20 focus:ring-0 font-thin placeholder:text-stone-400" />
                       )}
                       <CommandList className="max-h-75">
-                        <CommandEmpty className="p-4 text-center font-bold uppercase text-stone-500">No results found.</CommandEmpty>
+                        <CommandEmpty className="p-4 text-center font-semibold uppercase text-stone-500">No results found.</CommandEmpty>
                         
                         {!selectedProvince ? (
                           PROVINCES_BY_COUNTRY.map((countryGroup) => (
                             <CommandGroup 
                               key={countryGroup.country} 
                               heading={countryGroup.country} 
-                              className="p-2 font-black uppercase text-xs text-stone-400 border-b-2 border-black/40 last:border-0"
+                              className="p-2 font-semibold uppercase text-xs text-stone-400 border-b-2 border-black/40 last:border-0"
                             >
                               {countryGroup.provinces.map((prov) => (
                                 <CommandItem
@@ -298,10 +298,10 @@ const Hero1: React.FC = () => {
                                   className="flex justify-between my-1 border-black/40 items-center p-3 cursor-pointer hover:bg-stone-50 rounded-xl border transition-all"
                                 >
                                   <div className="flex flex-col text-left">
-                                    <span className="font-black text-sm text-black uppercase tracking-tight">{prov.name}</span>
+                                    <span className="font-semibold text-sm text-black uppercase tracking-tight">{prov.name}</span>
                                   </div>
                                   <div className="flex items-center">
-                                    <span className="bg-[#ffcc00] text-black text-[9px] font-black px-2 py-0.5 rounded-md uppercase border border-black shadow-[1px_1px_0px_0px_black]">Province</span>
+                                    <span className="bg-[#ffcc00] text-black text-[9px] font-semibold px-2 py-0.5 rounded-md uppercase border border-black shadow-[1px_1px_0px_0px_black]">Province</span>
                                   </div>
                                 </CommandItem>
                               ))}
@@ -314,7 +314,7 @@ const Hero1: React.FC = () => {
                             return (
                               <CommandGroup 
                                 heading={`Districts in ${selectedProvince}`} 
-                                className="p-2 font-black uppercase text-xs text-stone-400"
+                                className="p-2 font-semibold uppercase text-xs text-stone-400"
                               >
                                 {provinceObj.districts.map((dist) => (
                                   <CommandItem
@@ -328,10 +328,10 @@ const Hero1: React.FC = () => {
                                     className="flex justify-between my-1 items-center p-3 cursor-pointer hover:bg-stone-50 rounded-xl border border-black/40 transition-all"
                                   >
                                     <div className="flex flex-col text-left">
-                                      <span className="font-black text-sm text-black uppercase tracking-tight">{dist}</span>
+                                      <span className="font-semibold text-sm text-black uppercase tracking-tight">{dist}</span>
                                     </div>
                                     <div className="flex items-center">
-                                      <span className="bg-[#0055ff] text-white text-[9px] font-black px-2 py-0.5 rounded-md uppercase border border-black shadow-[1px_1px_0px_0px_black]">District</span>
+                                      <span className="bg-[#0055ff] text-white text-[9px] font-semibold px-2 py-0.5 rounded-md uppercase border border-black shadow-[1px_1px_0px_0px_black]">District</span>
                                     </div>
                                   </CommandItem>
                                 ))}
@@ -354,8 +354,8 @@ const Hero1: React.FC = () => {
                         <CalendarIcon className="w-4.5 h-4.5 stroke-[2.5px]" />
                       </div>
                       <div className="flex flex-col text-left">
-                        <span className="text-[8px] font-black text-stone-500 uppercase tracking-widest mb-0.5">Stay Date</span>
-                        <span className="text-black font-black text-xs uppercase tracking-tight truncate leading-none">
+                        <span className="text-[8px] font-semibold text-stone-500 uppercase tracking-widest mb-0.5">Stay Date</span>
+                        <span className="text-black font-semibold text-xs uppercase tracking-tight truncate leading-none">
                           {hasSelectedDates && date.from && date.to ? (
                             `${format(date.from, "dd MMM")} - ${format(date.to, "dd MMM")}`
                           ) : (
@@ -364,7 +364,7 @@ const Hero1: React.FC = () => {
                         </span>
                       </div>
                       {hasSelectedDates && date.from && date.to && (
-                        <span className="text-[8px] font-black text-blue-800 bg-blue-50 border-2 border-black px-1.5 py-0.5 rounded-md ml-auto shadow-[1px_1px_0px_0px_black] uppercase shrink-0">
+                        <span className="text-[8px] font-semibold text-blue-800 bg-blue-50 border-2 border-black px-1.5 py-0.5 rounded-md ml-auto shadow-[1px_1px_0px_0px_black] uppercase shrink-0">
                           {Math.max(1, Math.ceil((date.to.getTime() - date.from.getTime()) / (1000 * 60 * 60 * 24)))} Night
                         </span>
                       )}
@@ -399,7 +399,7 @@ const Hero1: React.FC = () => {
                         return false;
                       }}
                       footer={
-                        <p className="text-center text-[10px] font-black uppercase text-stone-500 py-2 border-t border-black/10 mt-2">
+                        <p className="text-center text-[10px] font-semibold uppercase text-stone-500 py-2 border-t border-black/10 mt-2">
                           {pickingFrom ? "Select Check-in Date" : "Select Check-out Date"}
                         </p>
                       }
@@ -418,8 +418,8 @@ const Hero1: React.FC = () => {
                           <Users className="w-4.5 h-4.5 stroke-[2.5px]" />
                         </div>
                         <div className="flex flex-col text-left">
-                          <span className="text-[8px] font-black text-stone-500 uppercase tracking-widest mb-0.5">Guests</span>
-                          <span className="text-black font-black text-xs uppercase tracking-tight truncate leading-none">
+                          <span className="text-[8px] font-semibold text-stone-500 uppercase tracking-widest mb-0.5">Guests</span>
+                          <span className="text-black font-semibold text-xs uppercase tracking-tight truncate leading-none">
                             {hasSelectedGuests ? (
                               `${guests.adults} Ad, ${guests.children} Ch, ${guests.rooms} Rm`
                             ) : (
@@ -441,7 +441,7 @@ const Hero1: React.FC = () => {
                         <div key={item.label} className="flex justify-between items-center">
                           <div className="flex items-center gap-2.5">
                             <div className="text-[#ffcc00] bg-black p-1 rounded-lg border-2 border-black shadow-[1px_1px_0px_0px_black]">{item.icon}</div>
-                            <span className="font-black text-xs text-black uppercase tracking-tight">{item.label}</span>
+                            <span className="font-semibold text-xs text-black uppercase tracking-tight">{item.label}</span>
                           </div>
                           <div className="flex items-center gap-3">
                             <Button
@@ -461,7 +461,7 @@ const Hero1: React.FC = () => {
                             >
                               <Minus className="w-2.5 h-2.5 stroke-[3px]" />
                             </Button>
-                            <span className="font-black text-xs text-black w-4 text-center">{guests[item.key as keyof typeof guests]}</span>
+                            <span className="font-semibold text-xs text-black w-4 text-center">{guests[item.key as keyof typeof guests]}</span>
                             <Button
                               variant="outline"
                               size="icon"
@@ -493,7 +493,7 @@ const Hero1: React.FC = () => {
                             eraseCookie("hero_booking_guests");
                             setIsGuestsOpen(false);
                           }}
-                          className="flex-1 cursor-pointer bg-[#e63b2e] hover:bg-[#ff4d4d] text-white border-2 border-black h-10 rounded-xl shadow-[2px_2px_0px_0px_black] hover:translate-x-px hover:translate-y-px hover:shadow-[1.5px_1.5px_0px_0px_black] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none font-black uppercase text-[10px] tracking-wider transition-all"
+                          className="flex-1 cursor-pointer bg-[#e63b2e] hover:bg-[#ff4d4d] text-white border-2 border-black h-10 rounded-xl shadow-[2px_2px_0px_0px_black] hover:translate-x-px hover:translate-y-px hover:shadow-[1.5px_1.5px_0px_0px_black] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none font-semibold uppercase text-[10px] tracking-wider transition-all"
                         >
                           Clear
                         </Button>
@@ -503,7 +503,7 @@ const Hero1: React.FC = () => {
                             setCookie("hero_booking_guests", JSON.stringify(guests));
                             setIsGuestsOpen(false);
                           }}
-                          className="flex-2 cursor-pointer bg-black hover:bg-stone-900 text-white border-2 border-black h-10 rounded-xl shadow-[3px_3px_0px_0px_black] hover:translate-x-px hover:translate-y-px hover:shadow-[2px_2px_0px_0px_black] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none font-black uppercase text-[10px] tracking-wider transition-all"
+                          className="flex-2 cursor-pointer bg-black hover:bg-stone-900 text-white border-2 border-black h-10 rounded-xl shadow-[3px_3px_0px_0px_black] hover:translate-x-px hover:translate-y-px hover:shadow-[2px_2px_0px_0px_black] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none font-semibold uppercase text-[10px] tracking-wider transition-all"
                         >
                           Done
                         </Button>
@@ -517,7 +517,7 @@ const Hero1: React.FC = () => {
               <button 
                 type="button"
                 onClick={handleSearch}
-                className="lg:w-40 w-full flex items-center justify-center gap-2 bg-[#ffcc00]/80 hover:bg-[#ffdd33]/80 active:bg-[#e6b800]/80 backdrop-filter-sm text-black font-black uppercase text-xs tracking-widest lg:border-l-[3px] border-black transition-colors py-4 px-5 shrink-0 cursor-pointer"
+                className="lg:w-40 w-full flex items-center justify-center gap-2 bg-[#ffcc00]/80 hover:bg-[#ffdd33]/80 active:bg-[#e6b800]/80 backdrop-filter-sm text-black font-semibold uppercase text-xs tracking-widest lg:border-l-[3px] border-black transition-colors py-4 px-5 shrink-0 cursor-pointer"
               >
                 <span>Search</span>
                 <Search className="w-4 h-4 stroke-[3px]" />

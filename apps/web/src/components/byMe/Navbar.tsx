@@ -37,24 +37,49 @@ const Navbar: React.FC = () => {
 
   const langRef = useRef<HTMLButtonElement>(null);
   const currRef = useRef<HTMLButtonElement>(null);
+  const langMenuRef = useRef<HTMLDivElement>(null);
+  const currMenuRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMounted(true);
 
     const handleOutsideClick = (e: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(e.target as Node)
-      ) {
+      const target = e.target as Node;
+      if (dropdownRef.current && !dropdownRef.current.contains(target)) {
         setShowDropdown(false);
+      }
+      if (
+        langRef.current &&
+        !langRef.current.contains(target) &&
+        (!langMenuRef.current || !langMenuRef.current.contains(target))
+      ) {
+        setShowLanguageDropdown(false);
+      }
+      if (
+        currRef.current &&
+        !currRef.current.contains(target) &&
+        (!currMenuRef.current || !currMenuRef.current.contains(target))
+      ) {
+        setShowCurrencyDropdown(false);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setShowDropdown(false);
+        setShowLanguageDropdown(false);
+        setShowCurrencyDropdown(false);
+        setIsMobileMenuOpen(false);
       }
     };
 
     document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
       document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
 
@@ -63,6 +88,9 @@ const Navbar: React.FC = () => {
 
     const handleScroll = () => {
       const currentY = window.scrollY;
+
+      setShowLanguageDropdown(false);
+      setShowCurrencyDropdown(false);
 
       if (currentY > lastY && currentY > 50) {
         setIsVisible(false);
@@ -82,8 +110,8 @@ const Navbar: React.FC = () => {
 
   const navLinks = [
     { name: "Home", href: "/home" },
-    { name: "Penginapan", href: "/explore?type=penginapan" },
-    { name: "Cupon", href: "/cupon" },
+    { name: "Stays", href: "/explore?type=penginapan" },
+    { name: "Coupons", href: "/cupon" },
     { name: "Report", href: "/report" },
   ];
 
@@ -95,12 +123,12 @@ const Navbar: React.FC = () => {
           : "-translate-y-24 opacity-0 pointer-events-none"
       }`}
     >
-      <nav className="relative flex items-center justify-between px-5 py-3 bg-white/90 backdrop-blur-2xl border-[3px] border-black rounded-2xl shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] font-['Space_Grotesk'] font-bold uppercase tracking-tight">
+      <nav className="relative flex items-center justify-between px-5 py-3 bg-white/90 backdrop-blur-2xl border-[3px] border-black rounded-2xl shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] font-['Space_Grotesk'] font-semibold uppercase tracking-tight">
         
         {/* LOGO */}
         <Link
           href="/home"
-          className="cursor-pointer text-2xl font-black text-black hover:opacity-80 transition-opacity"
+          className="cursor-pointer text-2xl font-semibold text-black hover:opacity-80 transition-opacity"
         >
           Sleep.
         </Link>
@@ -117,7 +145,7 @@ const Navbar: React.FC = () => {
               <Link
                 key={link.name}
                 href={link.href}
-                className={`cursor-pointer px-5 py-1.5 rounded-full border-[3px] text-xs font-black uppercase tracking-widest transition-all ${
+                className={`cursor-pointer px-5 py-1.5 rounded-full border-[3px] text-xs font-semibold uppercase tracking-widest transition-all ${
                   isActive
                     ? "bg-[#ffcc00] border-black text-black shadow-[2px_2px_0px_0px_black]"
                     : "border-transparent text-black/60 hover:text-black hover:bg-stone-100 hover:border-stone-200"
@@ -146,20 +174,22 @@ const Navbar: React.FC = () => {
                 className="cursor-pointer flex items-center justify-center gap-1 w-15 h-8 px-2 rounded-lg border-2 border-transparent hover:border-black hover:bg-stone-100 transition-all"
               >
                 <FaGlobe className="text-sm" />
-                <span className="text-[10px] font-black">{language}</span>
+                <span className="text-[10px] font-semibold">{language}</span>
               </button>
 
               {mounted &&
                 showLanguageDropdown &&
+                langRef.current &&
                 createPortal(
                   <div
+                    ref={langMenuRef}
                     className="fixed z-999 w-32"
                     style={{
                       top: `${
-                        langRef.current?.getBoundingClientRect().bottom! + 8
+                        langRef.current.getBoundingClientRect().bottom + 8
                       }px`,
                       left: `${
-                        langRef.current?.getBoundingClientRect().left! - 20
+                        langRef.current.getBoundingClientRect().left - 20
                       }px`,
                     }}
                   >
@@ -171,7 +201,7 @@ const Navbar: React.FC = () => {
                             setLanguage(lang);
                             setShowLanguageDropdown(false);
                           }}
-                          className={`cursor-pointer w-full px-4 py-2 text-left text-[10px] font-black hover:bg-[#ffcc00] border-b-2 border-black/5 last:border-0 ${
+                          className={`cursor-pointer w-full px-4 py-2 text-left text-[10px] font-semibold hover:bg-[#ffcc00] border-black/5 last:border-0 ${
                             language === lang ? "bg-[#ffcc00]" : ""
                           }`}
                         >
@@ -195,20 +225,22 @@ const Navbar: React.FC = () => {
                 className="cursor-pointer flex items-center justify-center gap-1 w-17.5 h-8 px-2 rounded-lg border-2 border-transparent hover:border-black hover:bg-stone-100 transition-all"
               >
                 <FaMoneyBillWave className="text-sm" />
-                <span className="text-[10px] font-black">{currency}</span>
+                <span className="text-[10px] font-semibold">{currency}</span>
               </button>
 
               {mounted &&
                 showCurrencyDropdown &&
+                currRef.current &&
                 createPortal(
                   <div
+                    ref={currMenuRef}
                     className="fixed z-999 w-32"
                     style={{
                       top: `${
-                        currRef.current?.getBoundingClientRect().bottom! + 8
+                        currRef.current.getBoundingClientRect().bottom + 8
                       }px`,
                       left: `${
-                        currRef.current?.getBoundingClientRect().left! - 20
+                        currRef.current.getBoundingClientRect().left - 20
                       }px`,
                     }}
                   >
@@ -222,7 +254,7 @@ const Navbar: React.FC = () => {
                             setCurrency(curr);
                             setShowCurrencyDropdown(false);
                           }}
-                          className={`cursor-pointer w-full px-4 py-2 text-left text-[10px] font-black hover:bg-[#ffcc00] border-b-2 border-black/5 last:border-0 ${
+                          className={`cursor-pointer w-full px-4 py-2 text-left text-[10px] font-semibold hover:bg-[#ffcc00] border-black/5 last:border-0 ${
                             currency === curr ? "bg-[#ffcc00]" : ""
                           }`}
                         >
@@ -242,7 +274,7 @@ const Navbar: React.FC = () => {
             user.role !== "superadmin" && (
               <Link
                 href="/dashboard?tab=saved"
-                className="cursor-pointer hidden xl:flex items-center gap-2 text-xs font-black uppercase hover:text-[#0055ff] transition-all"
+                className="cursor-pointer hidden xl:flex items-center gap-2 text-xs font-semibold uppercase hover:text-[#0055ff] transition-all"
               >
                 <FaBookmark />
                 <span>Save Hotel</span>
@@ -272,12 +304,12 @@ const Navbar: React.FC = () => {
                 {mounted && showDropdown && (
                   <div className="absolute right-0 top-full mt-8 w-56 z-50 overflow-hidden bg-white border-[3px] border-black rounded-2xl shadow-[6px_6px_0px_0px_black]">
                     
-                    <div className="px-6 py-4 bg-[#ffcc00] border-b-[3px] border-black">
-                      <p className="text-[8px] uppercase font-black text-black/50">
+                    <div className="px-6 py-4 bg-[#ffcc00] border-black">
+                      <p className="text-[8px] uppercase font-semibold text-black/50">
                         Username
                       </p>
 
-                      <p className="mt-1 text-sm font-black truncate">
+                      <p className="mt-1 text-sm font-semibold truncate">
                         {user.name || user.email}
                       </p>
                     </div>
@@ -287,7 +319,7 @@ const Navbar: React.FC = () => {
                       <Link
                         href="/dashboard"
                         onClick={() => setShowDropdown(false)}
-                        className="cursor-pointer flex items-center gap-3 px-3 py-2 rounded-xl text-[10px] font-black uppercase hover:bg-stone-50 hover:border-black border border-transparent"
+                        className="cursor-pointer flex items-center gap-3 px-3 py-2 rounded-xl text-[10px] font-semibold uppercase hover:bg-stone-50 hover:border-black border border-transparent"
                       >
                         <FaThLarge />
                         <span>Dashboard</span>
@@ -296,10 +328,10 @@ const Navbar: React.FC = () => {
                       <Link
                         href="/dashboard?tab=profile"
                         onClick={() => setShowDropdown(false)}
-                        className="cursor-pointer flex items-center gap-3 px-3 py-2 rounded-xl text-[10px] font-black uppercase hover:bg-stone-50 hover:border-black border border-transparent"
+                        className="cursor-pointer flex items-center gap-3 px-3 py-2 rounded-xl text-[10px] font-semibold uppercase hover:bg-stone-50 hover:border-black border border-transparent"
                       >
                         <FaUser />
-                        <span>Profil Saya</span>
+                        <span>My Profile</span>
                       </Link>
 
                       {user.role !== "admin" &&
@@ -307,24 +339,24 @@ const Navbar: React.FC = () => {
                           <Link
                             href="/dashboard?tab=saved"
                             onClick={() => setShowDropdown(false)}
-                            className="cursor-pointer flex items-center gap-3 px-3 py-2 rounded-xl text-[10px] font-black uppercase hover:bg-stone-50 hover:border-black border border-transparent"
+                            className="cursor-pointer flex items-center gap-3 px-3 py-2 rounded-xl text-[10px] font-semibold uppercase hover:bg-stone-50 hover:border-black border border-transparent"
                           >
                             <FaBookmark />
-                            <span>Save Hotel</span>
+                            <span>Saved Stays</span>
                           </Link>
                         )}
 
-                      <div className="border-t-2 border-black/5 my-1" />
+                      <div className="border-black/5 my-1" />
 
                       <button
                         onClick={() => {
                           logout();
                           setShowDropdown(false);
                         }}
-                        className="cursor-pointer w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[10px] font-black uppercase text-[#e63b2e] hover:bg-[#e63b2e]/10 border border-transparent hover:border-[#e63b2e]"
+                        className="cursor-pointer w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[10px] font-semibold uppercase text-[#e63b2e] hover:bg-[#e63b2e]/10 border border-transparent hover:border-[#e63b2e]"
                       >
                         <FaSignOutAlt />
-                        <span>Keluar</span>
+                        <span>Sign Out</span>
                       </button>
                     </div>
                   </div>
@@ -335,7 +367,7 @@ const Navbar: React.FC = () => {
                 onClick={() => {
                   setAuthModal(true, "login", pathname);
                 }}
-                className="cursor-pointer bg-black text-white text-xs px-4 py-2 border-[2.5px] border-black rounded-xl hover:bg-[#ffcc00] hover:text-black transition-all font-black"
+                className="cursor-pointer bg-black text-white text-xs px-4 py-2 border-[2.5px] border-black rounded-xl hover:bg-[#ffcc00] hover:text-black transition-all font-semibold"
               >
                 LOGIN
               </button>
@@ -370,7 +402,7 @@ const Navbar: React.FC = () => {
                     key={link.name}
                     href={link.href}
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className={`cursor-pointer flex items-center justify-between px-5 py-2.5 rounded-full border-[3px] text-xs font-black uppercase tracking-wider transition-all ${
+                    className={`cursor-pointer flex items-center justify-between px-5 py-2.5 rounded-full border-[3px] text-xs font-semibold uppercase tracking-wider transition-all ${
                       isActive
                         ? "bg-[#ffcc00] border-black text-black shadow-[3px_3px_0px_0px_black]"
                         : "bg-white text-black/60 border-transparent hover:border-black hover:bg-stone-50"
@@ -382,18 +414,18 @@ const Navbar: React.FC = () => {
                 );
               })}
 
-              <div className="flex items-center justify-between border-t-2 border-black/5 pt-3 mt-2 px-2">
-                <span className="text-[10px] text-stone-400 font-bold uppercase">
+              <div className="flex items-center justify-between border-black/5 pt-3 mt-2 px-2">
+                <span className="text-[10px] text-stone-400 font-semibold uppercase">
                   Settings
                 </span>
 
                 <div className="flex gap-2">
-                  <span className="inline-flex items-center gap-1 px-3 h-7 bg-stone-100 rounded-lg border-2 border-black text-[9px] font-black">
+                  <span className="inline-flex items-center gap-1 px-3 h-7 bg-stone-100 rounded-lg border-2 border-black text-[9px] font-semibold">
                     <FaGlobe />
                     {language}
                   </span>
 
-                  <span className="inline-flex items-center gap-1 px-3 h-7 bg-stone-100 rounded-lg border-2 border-black text-[9px] font-black">
+                  <span className="inline-flex items-center gap-1 px-3 h-7 bg-stone-100 rounded-lg border-2 border-black text-[9px] font-semibold">
                     <FaMoneyBillWave />
                     {currency}
                   </span>

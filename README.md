@@ -1,53 +1,99 @@
-# Final Project Repository
+# Proyek Sleep
 
-This project uses React.js with NextJS for the frontend, Express.js for the backend, and TurboRepo for monorepo management, facilitating rapid development of a scalable web application with streamlined collaboration and efficient server-client interactions.
+Aplikasi pemesanan penginapan berbasis monorepo menggunakan Next.js (frontend), Express.js (backend), Prisma, Supabase, dan TurboRepo.
 
-## Available Scripts
+## Perintah Utama
 
 ### `npm run dev`
 
-Runs the app in the development mode.
+Menjalankan aplikasi dalam mode pengembangan.
 
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser. For API, you can access it in [http://localhost:8000/api](http://localhost:8000/api). The app will reload if you make edits.
-
-### `npm run build`
-
-Builds the app for production to the `dist` folder for each project.
+- Frontend: [http://localhost:3000](http://localhost:3000)
+- Backend API: [http://localhost:7000/api](http://localhost:7000/api)
 
 ### `npm run serve`
 
-Runs the app in the production mode.
-
-### `npm run <task> --workspace=<app-name>`
-
-Run command on specific app (install package, run test, etc).
-
-### `npm run <task> --workspace=<app-name> -- --<option>`
-
-Run command on specific app with options.
+Menjalankan aplikasi dalam mode produksi.
 
 ### `npm run db:deploy`
 
-Deploy migrations to production database.
+Menerapkan migrasi Prisma ke database produksi.
 
-## Contoh Akun Demo
+### `npm run test`
 
-Semua akun memiliki saldo awal **Rp 4.000.000**.
+Menjalankan pengujian unit backend.
 
-email - password
+## Akun Demo
 
-* `superadmin@superadmin.com` - `superadmin123`
-* `admin@admin.com` - `admin123`
-* `user@user.com` - `user123` 
+Semua akun demo memiliki saldo awal **Rp 4.000.000**.
 
-### Contoh Data Seed
+- `superadmin@superadmin.com` — `superadmin123`
+- `admin@admin.com` — `admin123`
+- `user@user.com` — `user123`
 
-- **Superadmin** mengupload maxsimal 3 cupon global hanya sekali pakai oleh user aja 
-- **Admin** mengupload penginapan dengan data lengkap 
-- **user@user.com** sebagai pembeli penginapan 
-- Profile image default untuk setiap user 
+## Data Seed
 
-### Reset Database & Seed
+- **Superadmin** mengelola maksimal 3 kupon global (sekali pakai per akun).
+- **Admin** mengelola data penginapan dan kupon khusus properti miliknya.
+- **User** melakukan pencarian, penyimpanan favorit, ulasan, dan pemesanan.
+
+## Integrasi Supabase
+
+Konfigurasikan variabel lingkungan berikut secara lokal (`.env`) dan pada **Environment Variables** di dashboard Vercel.
+
+### Kunci Publik
+
+Kunci *publishable* aman digunakan di browser **hanya jika** Row Level Security (RLS) sudah diaktifkan pada seluruh tabel Supabase:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://PROJECT_REF.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_1N-hGRJAr31fiHkPwIdKjQ_c0osjru1
+```
+
+### Kunci Rahasia
+
+> **Peringatan Keamanan:** Kunci rahasia (`sb_secret_...` / `SUPABASE_SERVICE_ROLE_KEY`) **sengaja tidak ditampilkan di `README.md`** karena memberikan akses penuh ke seluruh data proyek Anda. Jika kunci tersebut sempat dibagikan di chat atau repositori publik, **segera rotasi (buat ulang)** di Supabase Dashboard (*Project Settings → API Keys*).
+
+Simpan kunci rahasia **hanya** sebagai variabel lingkungan sisi server di Vercel atau file `.env` lokal yang tidak dilacak Git:
+
+```env
+SUPABASE_URL=https://PROJECT_REF.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=<ISI_DARI_SUPABASE_DASHBOARD_SERVER_ONLY>
+SUPABASE_STORAGE_BUCKET=property-images
+```
+
+## Deploy Vercel
+
+Atur variabel berikut di Vercel sebelum melakukan deploy:
+
+```env
+DATABASE_URL=postgresql://...pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=1
+DIRECT_URL=postgresql://...supabase.co:5432/postgres
+JWT_SECRET=<MINIMAL_32_KARAKTER_ACAK>
+FE_URL=https://domain-anda.vercel.app
+APP_URL=https://domain-anda.vercel.app
+CORS_ORIGINS=https://domain-anda.vercel.app
+ALLOWED_IMAGE_DOMAINS=lh3.googleusercontent.com,images.unsplash.com,PROJECT_REF.supabase.co
+ADMIN_REPORT_EMAIL=admin@domain-anda.com
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=<SMTP_USER>
+SMTP_PASS=<SMTP_PASS>
+SMTP_FROM="Sleep App" <noreply@domain-anda.com>
+```
+
+> Untuk menjalankan `prisma migrate deploy` dengan Supabase Transaction Pooler (port `6543`), tambahkan `directUrl = env("DIRECT_URL")` pada blok `datasource db` di `apps/api/prisma/schema.prisma` setelah variabel `DIRECT_URL` tersedia.
+
+## OAuth Supabase
+
+1. Aktifkan penyedia **Google** atau **GitHub** di Supabase Dashboard (*Authentication → Providers*).
+2. Tambahkan URL callback berikut pada *Redirect URLs*:
+   - `http://localhost:3000/oauth/callback`
+   - `https://domain-anda.vercel.app/oauth/callback`
+3. Frontend memanggil Supabase OAuth lalu menukar `access_token` ke endpoint backend `POST /api/auth/oauth` untuk verifikasi sisi server.
+
+## Reset Database
 
 ```bash
 cd apps/api
@@ -55,49 +101,15 @@ npx prisma migrate reset --force
 node ../../scripts/download-assets.mjs
 ```
 
-# Rules
+## Standar Repositori
 
-## Commit & Pull Request
+### Commit Pesan
 
-- Always use [conventional commit message](https://www.conventionalcommits.org/en/v1.0.0/) when committing changes or creating pull request
-- **"Squash and Merge"** your pull request to main branch
+- Gunakan format [conventional commit](https://www.conventionalcommits.org/en/v1.0.0/).
+- Gunakan metode **Squash and Merge** untuk setiap pull request ke branch utama.
 
-## Naming Convention
+### Penamaan Kode
 
-### REST API
-
-- Always use [REST API naming convention](https://restfulapi.net/resource-naming/)
-
-### File Naming Conventions:
-
-1. **Use CamelCase for filenames:**
-   - Begin filenames with a lowercase letter.
-   - For multiple words, capitalize the first letter of each subsequent word.
-   - Example: `index.js`, `userModel.js`, `dataAccess.js`
-
-2. **Use Descriptive Names:**
-   - Choose names that accurately describe the file's purpose or content.
-   - Avoid overly generic names like `utils.js` unless the file genuinely contains utility functions.
-
-3. **Follow Naming Conventions for Specific File Types:**
-   - For configuration files, use names like `.env`, `config.js`, or `settings.json`.
-   - Use consistent naming for test files, such as appending `.test.js` or `.spec.js` to the filename being tested.
-   - Use `package.json` for the project's metadata and dependencies.
-
-4. **Separate Concerns with File Naming:**
-   - Follow a modular structure for different concerns (e.g., `userController.js`, `userService.js`, `userModel.js` for a user-related module).
-
-### Folder Naming Conventions:
-
-1. **Use Singular or Plural Naming:**
-   - Choose a consistent convention for naming folders (e.g., `models` or `model`, `routes` or `route`).
-
-2. **Avoid Special Characters and Spaces:**
-   - Use hyphens (`-`) or underscores (`_`) for separating words in folder names, but avoid spaces or special characters.
-
-3. **Use Descriptive Names for Folders:**
-   - Name folders according to their content or purpose (e.g., `controllers`, `services`, `utils`, `tests`, `public`, `views`, etc.).
-
-4. **Nested Folder Structure:**
-   - Create a logical and organized folder structure based on the project's architecture.
-   - For larger projects, consider organizing files by features/modules (Feature-Based Structure) or layer-based (Layered Structure).
+- Patuhi konvensi REST API dan OOP pada seluruh lapisan backend (`services`, `controllers`, `routers`, `middleware`).
+- Gunakan maksimal tiga kata untuk nama file, identifier logika, dan judul markdown.
+- Gunakan Bahasa Indonesia untuk file `.md`, serta Bahasa Inggris untuk kode dan teks antarmuka web.

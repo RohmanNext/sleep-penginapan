@@ -16,6 +16,7 @@ model User {
   role                  String                  @default("user")
   address               String?
   tanggalLahir          DateTime?
+  profileImage          String?
   isVerified            Boolean                 @default(false)
   token                 String?
   verifyTokenExpiry     DateTime?
@@ -70,6 +71,10 @@ model Penginapan {
 
   createdAt             DateTime               @default(now())
   updatedAt             DateTime               @updatedAt
+
+  @@index([userId])
+  @@index([kategoriPenginapanId])
+  @@index([kategoriDestinasiId])
 }
 
 model KategoriPenginapan {
@@ -97,6 +102,8 @@ model KategoriFasilitas {
   nama            String
 
   penginapan      Penginapan   @relation(fields: [penginapanId], references: [id])
+
+  @@index([penginapanId])
 }
 
 model KategoriKamar {
@@ -108,8 +115,8 @@ model KategoriKamar {
   maxAdult      Int
   maxChild      Int
   maxKamar      Int        @default(1)
-  harga         Decimal    @db.Decimal(10, 2)
-  hargaPerChild Decimal    @default(0) @db.Decimal(10, 2)
+  harga         Decimal    @db.Decimal(15, 2)
+  hargaPerChild Decimal    @default(0) @db.Decimal(15, 2)
 
   penginapan    Penginapan @relation(fields: [penginapanId], references: [id])
 
@@ -120,7 +127,7 @@ model Balance {
   id                    String                  @id @default(uuid())
 
   userId                String                  @unique
-  saldo                 Decimal                 @default(0) @db.Decimal(10, 2)
+  saldo                 Decimal                 @default(0) @db.Decimal(15, 2)
 
   user                  User                    @relation(fields: [userId], references: [id])
 
@@ -131,7 +138,7 @@ model TransaksiTopup {
   id                    String                  @id @default(uuid())
 
   userId                String
-  nominal               Decimal                 @db.Decimal(10, 2)
+  nominal               Decimal                 @db.Decimal(15, 2)
 
   metodePembayaran      String?
   status                String                  @default("SUCCESS")
@@ -139,6 +146,8 @@ model TransaksiTopup {
   user                  User                    @relation(fields: [userId], references: [id])
 
   createdAt             DateTime                @default(now())
+
+  @@index([userId])
 }
 
 model Review {
@@ -155,6 +164,9 @@ model Review {
 
   createdAt             DateTime                @default(now())
   updatedAt             DateTime                @updatedAt
+
+  @@index([penginapanId])
+  @@index([userId])
 }
 
 model Cupon {
@@ -190,7 +202,7 @@ model TransaksiPenginapan {
   jumlahAnak          Int
   jumlahKamar         Int           @default(1)
 
-  totalHarga          Decimal       @db.Decimal(10, 2)
+  totalHarga          Decimal       @db.Decimal(15, 2)
 
   user                User          @relation(fields: [userId], references: [id])
   penginapan          Penginapan    @relation(fields: [penginapanId], references: [id])
@@ -198,4 +210,8 @@ model TransaksiPenginapan {
   cupon               Cupon?        @relation(fields: [cuponId], references: [id])
 
   createdAt           DateTime      @default(now())
+
+  @@index([userId])
+  @@index([penginapanId])
+  @@index([kamarId])
 }

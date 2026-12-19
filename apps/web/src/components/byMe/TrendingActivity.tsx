@@ -15,26 +15,44 @@ import {
   FaCompass,
 } from 'react-icons/fa';
 
+import type { ApiBooking, ApiProperty } from '@/types/api.types';
+
+interface TrendingProvinceItem {
+  id: number;
+  name: string;
+  country: string;
+  purchases: number;
+  hotels: number;
+  growth: string;
+  rating: string;
+  category: string;
+  image: string;
+  description: string;
+  type: 'province';
+}
+
+type CarouselItem = TrendingProvinceItem | { type: 'see-all' };
+
 export default function TrendingActivity() {
   const { user } = useAuthStore();
-  const [activeCategory, setActiveCategory] = useState('Semua');
+  const [activeCategory, setActiveCategory] = useState('All');
   const [currentPage, setCurrentPage] = useState(0);
   const itemsPerPage = 4;
 
   // Real Database States
-  const [trendingProvinces, setTrendingProvinces] = useState<any[]>([]);
-  const [categories, setCategories] = useState<string[]>(['Semua']);
+  const [trendingProvinces, setTrendingProvinces] = useState<TrendingProvinceItem[]>([]);
+  const [categories, setCategories] = useState<string[]>(['All']);
   const [favoriteProvince, setFavoriteProvince] = useState<string | null>(null);
-  const [recommendedHotels, setRecommendedHotels] = useState<any[]>([]);
+  const [recommendedHotels, setRecommendedHotels] = useState<ApiProperty[]>([]);
   const [loadingRecommendation, setLoadingRecommendation] =
     useState<boolean>(false);
 
   const filteredProvinces =
-    activeCategory === 'Semua'
+    activeCategory === 'All'
       ? trendingProvinces
       : trendingProvinces.filter((p) => p.category === activeCategory);
 
-  const carouselItems = [...filteredProvinces, { type: 'see-all' }];
+  const carouselItems: CarouselItem[] = [...filteredProvinces, { type: 'see-all' }];
   const totalPages = Math.ceil(carouselItems.length / itemsPerPage);
 
   const nextPage = () => setCurrentPage((prev) => (prev + 1) % totalPages);
@@ -52,7 +70,7 @@ export default function TrendingActivity() {
       try {
         setLoadingRecommendation(true);
         // Fetch all hotels
-        const { data: allHotels } = await api.get('/penginapan');
+        const { data: allHotels } = await api.get<ApiProperty[]>('/penginapan');
 
         // Group by province
         const groups: Record<
@@ -60,25 +78,25 @@ export default function TrendingActivity() {
           {
             name: string;
             country: string;
-            accommodations: any[];
+            accommodations: ApiProperty[];
           }
         > = {};
 
-        (allHotels || []).forEach((h: any) => {
+        (allHotels || []).forEach((h) => {
           const provName = h.kategoriDestinasi?.provinsi;
           if (!provName) return;
           const key = provName.toLowerCase().trim();
           if (!groups[key]) {
             groups[key] = {
               name: provName,
-              country: h.kategoriDestinasi.negara || 'Indonesia',
+              country: h.kategoriDestinasi?.negara || 'Indonesia',
               accommodations: [],
             };
           }
           groups[key].accommodations.push(h);
         });
 
-        const provincesList = Object.entries(groups).map(([key, g], idx) => {
+        const provincesList: TrendingProvinceItem[] = Object.entries(groups).map(([, g], idx) => {
           const ratingSum = g.accommodations.reduce(
             (sum, acc) => sum + (acc.ratingRataRata || 0),
             0,
@@ -116,7 +134,8 @@ export default function TrendingActivity() {
             rating: avgRating > 0 ? avgRating.toFixed(1) : '4.5',
             category: countryFormatted,
             image: img,
-            description: `Jelajahi keindahan wilayah ${g.name} dengan ${g.accommodations.length} pilihan penginapan premium.`,
+            description: `Explore the beauty of ${g.name} with ${g.accommodations.length} curated stay options.`,
+            type: 'province',
           };
         });
 
@@ -129,17 +148,16 @@ export default function TrendingActivity() {
             countriesSet.add(p.country);
           }
         });
-        setCategories(['Semua', ...Array.from(countriesSet)]);
+        setCategories(['All', ...Array.from(countriesSet)]);
 
         // Recommendations Logic
         if (!user?.id) {
           // Default recommendations when not logged in
           const defaults = (allHotels || [])
-            .filter(
-              (h: any) =>
-                h.kategoriDestinasi?.provinsi?.toLowerCase() === 'bali' ||
-                h.kategoriDestinasi?.provinsi?.toLowerCase() === 'jawa barat',
-            )
+            .filter((h) => {
+              const prov = h.kategoriDestinasi?.provinsi?.toLowerCase();
+              return prov === 'bali' || prov === 'west java' || prov === 'jawa barat';
+            })
             .slice(0, 4);
           setRecommendedHotels(
             defaults.length > 0 ? defaults : (allHotels || []).slice(0, 4),
@@ -148,13 +166,13 @@ export default function TrendingActivity() {
         }
 
         // Fetch user's bookings
-        const { data: transactions } = await api.get(
+        const { data: transactions } = await api.get<ApiBooking[]>(
           `/transaksi-penginapan/user/${user.id}`,
         );
 
         if (transactions && transactions.length > 0) {
           const counts: Record<string, number> = {};
-          transactions.forEach((tx: any) => {
+          transactions.forEach((tx) => {
             const prov = tx.penginapan?.kategoriDestinasi?.provinsi;
             if (prov) counts[prov] = (counts[prov] || 0) + 1;
           });
@@ -171,7 +189,7 @@ export default function TrendingActivity() {
           if (maxProv) {
             setFavoriteProvince(maxProv);
             const matching = (allHotels || []).filter(
-              (h: any) =>
+              (h) =>
                 h.kategoriDestinasi?.provinsi?.toLowerCase() ===
                 (maxProv as string).toLowerCase(),
             );
@@ -182,11 +200,10 @@ export default function TrendingActivity() {
         } else {
           // Fallback if user has no purchases
           const defaults = (allHotels || [])
-            .filter(
-              (h: any) =>
-                h.kategoriDestinasi?.provinsi?.toLowerCase() === 'bali' ||
-                h.kategoriDestinasi?.provinsi?.toLowerCase() === 'jawa barat',
-            )
+            .filter((h) => {
+              const prov = h.kategoriDestinasi?.provinsi?.toLowerCase();
+              return prov === 'bali' || prov === 'west java' || prov === 'jawa barat';
+            })
             .slice(0, 4);
           setRecommendedHotels(
             defaults.length > 0 ? defaults : (allHotels || []).slice(0, 4),
@@ -210,8 +227,8 @@ export default function TrendingActivity() {
   return (
     <section className="w-full mb-32 font-['Space_Grotesk'] relative">
       <div className="text-center">
-        <h2 className="text-2xl md:text-3xl font-black mb-6 text-center text-[#1a1a1a]">
-          Trend Provinsi
+        <h2 className="text-2xl md:text-3xl font-semibold mb-6 text-center text-[#1a1a1a]">
+          Trending Provinces
         </h2>
 
         {/* Category Buttons directly under the title */}
@@ -220,9 +237,9 @@ export default function TrendingActivity() {
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
-              className={`px-6 py-2.5 cursor-pointer border-[3px] border-black shadow-[3px_3px_0px_0px_black] hover:translate-x-px hover:translate-y-px hover:shadow-[2px_2px_0px_0px_black] font-black text-xs uppercase rounded-xl transition-all ${activeCategory === cat ? 'bg-[#ffcc00] text-black' : 'bg-white text-[#1a1a1a] hover:bg-stone-50'}`}
+              className={`px-6 py-2.5 cursor-pointer border-[3px] border-black shadow-[3px_3px_0px_0px_black] hover:translate-x-px hover:translate-y-px hover:shadow-[2px_2px_0px_0px_black] font-semibold text-xs uppercase rounded-xl transition-all ${activeCategory === cat ? 'bg-[#ffcc00] text-black' : 'bg-white text-[#1a1a1a] hover:bg-stone-50'}`}
             >
-              {cat === 'Semua' ? ' Wilayah' : cat}
+              {cat === 'All' ? 'Regions' : cat}
             </button>
           ))}
         </div>
@@ -236,30 +253,30 @@ export default function TrendingActivity() {
               onClick={prevPage}
               className="pointer-events-auto w-10 h-10 flex items-center justify-center rounded-xl bg-white border-2 border-black shadow-[2px_2px_0px_0px_#000] text-black hover:bg-[#ffcc00] hover:translate-x-px hover:translate-y-px hover:shadow-[1px_1px_0px_0px_black] transition-all cursor-pointer"
             >
-              <FaChevronLeft className="font-black text-xl" />
+              <FaChevronLeft className="font-semibold text-xl" />
             </button>
             <button
               onClick={nextPage}
               className="pointer-events-auto w-10 h-10 flex items-center justify-center rounded-xl bg-white border-2 border-black shadow-[2px_2px_0px_0px_#000] text-black hover:bg-[#ffcc00] hover:translate-x-px hover:translate-y-px hover:shadow-[1px_1px_0px_0px_black] transition-all cursor-pointer"
             >
-              <FaChevronRight className="font-black text-xl" />
+              <FaChevronRight className="font-semibold text-xl" />
             </button>
           </div>
         )}
 
         {/* Carousel Grid - 4 Columns */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {displayedItems.map((item: any) =>
+          {displayedItems.map((item) =>
             item.type === 'see-all' ? (
               <Link key="see-all" href="/explore" className="h-100 block">
                 <div className="bg-[#ffcc00] border-[3px] border-[#1a1a1a] shadow-[6px_6px_0px_0px_#1a1a1a] flex flex-col items-center justify-center h-full group cursor-pointer hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all rounded-2xl">
                   <div className="w-16 h-16 bg-white border-2 border-black flex items-center justify-center text-black shadow-[4px_4px_0px_0px_#000] mb-4">
-                    <FaThLarge className="text-3xl font-black" />
+                    <FaThLarge className="text-3xl font-semibold" />
                   </div>
-                  <p className="font-black text-black text-xl uppercase">
+                  <p className="font-semibold text-black text-xl uppercase">
                     See All
                   </p>
-                  <p className="text-black/60 text-xs font-black mt-1 uppercase">
+                  <p className="text-black/60 text-xs font-semibold mt-1 uppercase">
                     Discover More
                   </p>
                 </div>
@@ -272,7 +289,7 @@ export default function TrendingActivity() {
               >
                 <div className="bg-white border-[3px] border-[#1a1a1a] shadow-[6px_6px_0px_0px_#1a1a1a] flex flex-col h-full group hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all rounded-2xl overflow-hidden cursor-pointer">
                   {/* Cover Image & Badges */}
-                  <div className="relative h-48 overflow-hidden rounded-t-xl shrink-0 border-b-2 border-black bg-stone-100">
+                  <div className="relative h-48 overflow-hidden rounded-t-xl shrink-0 border-black bg-stone-100">
                     <div className="absolute inset-0 bg-[#ffcc00]/10 flex items-center justify-center">
                       <FaImage className="text-stone-400/40 text-5xl" />
                     </div>
@@ -288,7 +305,7 @@ export default function TrendingActivity() {
                     />
 
                     {/* Rating Badge */}
-                    <div className="absolute top-2 left-2 bg-white border-2 border-black px-2 py-0.5 text-[9px] font-black uppercase shadow-[1px_1px_0px_0px_black] flex items-center gap-0.5 text-black z-20">
+                    <div className="absolute top-2 left-2 bg-white border-2 border-black px-2 py-0.5 text-[9px] font-semibold uppercase shadow-[1px_1px_0px_0px_black] flex items-center gap-0.5 text-black z-20">
                       <span className="text-[#ffcc00]">★</span> {item.rating}
                     </div>
                   </div>
@@ -297,33 +314,33 @@ export default function TrendingActivity() {
                   <div className="p-4 flex-1 flex flex-col justify-between bg-white">
                     <div>
                       <div className="flex justify-between items-start mb-1">
-                        <h3 className="font-black text-black text-lg leading-tight uppercase tracking-tight group-hover:text-blue-600 transition-colors">
+                        <h3 className="font-semibold text-black text-lg leading-tight uppercase tracking-tight group-hover:text-blue-600 transition-colors">
                           {item.name}
                         </h3>
-                        <span className="text-[8px] font-black text-stone-400 uppercase tracking-widest bg-stone-100 border border-black/10 px-1.5 py-0.5 rounded">
-                          PROVINSI
+                        <span className="text-[8px] font-semibold text-stone-400 uppercase tracking-widest bg-stone-100 border border-black/10 px-1.5 py-0.5 rounded">
+                          PROVINCE
                         </span>
                       </div>
 
                       <div className="flex items-center gap-1 text-stone-500 mb-2">
                         <FaMapMarkerAlt className="text-xs text-stone-400" />
-                        <span className="text-[9px] font-black uppercase tracking-wider">
+                        <span className="text-[9px] font-semibold uppercase tracking-wider">
                           {item.country}
                         </span>
                       </div>
 
-                      <p className="text-stone-600 text-[10px] font-bold leading-normal line-clamp-2 uppercase tracking-tight">
+                      <p className="text-stone-600 text-[10px] font-semibold leading-normal line-clamp-2 uppercase tracking-tight">
                         {item.description}
                       </p>
                     </div>
 
                     {/* Card Footer */}
-                    <div className="pt-3 border-t-2 border-stone-100 flex justify-between items-center mt-auto">
-                      <span className="text-[9px] font-black uppercase text-stone-400">
+                    <div className="pt-3 border-stone-100 flex justify-between items-center mt-auto">
+                      <span className="text-[9px] font-semibold uppercase text-stone-400">
                         🏢 {item.hotels} Hotel
                       </span>
                       <div className="w-8 h-8 bg-blue-600 group-hover:bg-[#ffcc00] text-white group-hover:text-black rounded-lg border-2 border-black flex items-center justify-center shadow-[2px_2px_0px_0px_black] group-hover:shadow-[1px_1px_0px_0px_black] group-hover:translate-x-px group-hover:translate-y-px transition-all">
-                        <FaArrowRight className="font-black text-base" />
+                        <FaArrowRight className="font-semibold text-base" />
                       </div>
                     </div>
                   </div>
@@ -350,27 +367,27 @@ export default function TrendingActivity() {
       {/* Recommended Accommodations Section based on User's most-purchased Province */}
       <div className="max-w-7xl mx-auto px-6 sm:px-12 md:px-16 lg:px-20 mt-24">
         <div className="border-[3px] border-black p-8 rounded-3xl bg-[#fcfbf9] shadow-[8px_8px_0px_0px_black] space-y-6">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b-2 border-black/10 pb-4 gap-4">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-black/10 pb-4 gap-4">
             <div>
-              <span className="text-[9px] font-black uppercase text-[#0055ff] tracking-widest bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">
+              <span className="text-[9px] font-semibold uppercase text-[#0055ff] tracking-widest bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">
                 Personalized Recommendation
               </span>
-              <h3 className="text-xl md:text-2xl font-black uppercase mt-1">
+              <h3 className="text-xl md:text-2xl font-semibold uppercase mt-1">
                 {favoriteProvince
-                  ? `Penginapan Terpopuler di ${favoriteProvince}`
-                  : 'Rekomendasi Penginapan Untuk Anda'}
+                  ? `Top Stays in ${favoriteProvince}`
+                  : 'Recommended Stays For You'}
               </h3>
-              <p className="text-[10px] text-stone-400 font-bold uppercase tracking-tight mt-0.5">
+              <p className="text-[10px] text-stone-400 font-semibold uppercase tracking-tight mt-0.5">
                 {favoriteProvince
-                  ? `Berdasarkan provinsi yang paling sering Anda pesan (${favoriteProvince})`
-                  : 'Mulai petualangan Anda dengan pilihan penginapan terbaik berikut'}
+                  ? `Based on your most frequently booked province (${favoriteProvince})`
+                  : 'Start your adventure with these top-rated accommodations'}
               </p>
             </div>
             <Link
               href="/explore"
-              className="bg-black text-white px-5 py-2.5 font-black uppercase text-[10px] border-2 border-black rounded-xl shadow-[3px_3px_0px_0px_black] hover:bg-[#ffcc00] hover:text-black transition-all active:scale-95 cursor-pointer"
+              className="bg-black text-white px-5 py-2.5 font-semibold uppercase text-[10px] border-2 border-black rounded-xl shadow-[3px_3px_0px_0px_black] hover:bg-[#ffcc00] hover:text-black transition-all active:scale-95 cursor-pointer"
             >
-              Jelajahi Semua
+              Explore All
             </Link>
           </div>
 
@@ -386,8 +403,8 @@ export default function TrendingActivity() {
           ) : recommendedHotels.length === 0 ? (
             <div className="text-center py-12 space-y-4">
               <FaCompass className="text-4xl opacity-30" />
-              <p className="text-stone-400 font-black uppercase text-[10px] tracking-wider">
-                Belum ada penginapan yang cocok.
+              <p className="text-stone-400 font-semibold uppercase text-[10px] tracking-wider">
+                No matching stays found yet.
               </p>
             </div>
           ) : (
@@ -399,7 +416,7 @@ export default function TrendingActivity() {
                   className="block group"
                 >
                   <div className="bg-white border-[3px] border-black shadow-[4px_4px_0px_0px_black] hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 rounded-2xl overflow-hidden transition-all flex flex-col h-80">
-                    <div className="h-36 relative bg-stone-100 border-b-2 border-black shrink-0">
+                    <div className="h-36 relative bg-stone-100 border-black shrink-0">
                       <Image
                         src={hotel.image?.[0] || '/images/indonesia_1_1.jpg'}
                         alt={hotel.title}
@@ -407,33 +424,33 @@ export default function TrendingActivity() {
                         height={300}
                         className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300"
                       />
-                      <div className="absolute top-2 left-2 bg-white border-2 border-black px-1.5 py-0.5 text-[8px] font-black uppercase shadow-[1px_1px_0px_0px_black] flex items-center gap-0.5 text-black">
+                      <div className="absolute top-2 left-2 bg-white border-2 border-black px-1.5 py-0.5 text-[8px] font-semibold uppercase shadow-[1px_1px_0px_0px_black] flex items-center gap-0.5 text-black">
                         ★ {hotel.ratingRataRata || 0}
                       </div>
                     </div>
                     <div className="p-4 flex-1 flex flex-col justify-between bg-white">
                       <div>
-                        <h4 className="font-black text-sm uppercase leading-tight truncate text-black group-hover:text-blue-600 transition-colors">
+                        <h4 className="font-semibold text-sm uppercase leading-tight truncate text-black group-hover:text-blue-600 transition-colors">
                           {hotel.title}
                         </h4>
                         <div className="flex items-center gap-1 text-stone-400 mt-1">
                           <FaMapMarkerAlt className="text-[10px]" />
-                          <span className="text-[8px] font-black uppercase tracking-tight">
+                          <span className="text-[8px] font-semibold uppercase tracking-tight">
                             {hotel.kategoriDestinasi?.daerah || 'Indonesia'}
                           </span>
                         </div>
                       </div>
-                      <div className="pt-2.5 border-t border-stone-100 flex justify-between items-center mt-auto shrink-0 bg-white">
+                      <div className="pt-2.5 border-stone-100 flex justify-between items-center mt-auto shrink-0 bg-white">
                         <div className="flex flex-col">
-                          <span className="text-[7px] font-black text-stone-400 uppercase leading-none">
-                            Mulai dari
+                          <span className="text-[7px] font-semibold text-stone-400 uppercase leading-none">
+                            Starting from
                           </span>
-                          <span className="font-black text-xs text-black mt-0.5">
+                          <span className="font-semibold text-xs text-black mt-0.5">
                             Rp{' '}
                             {Number(
                               hotel.kategoriKamar?.[0]?.harga || 150,
                             ).toLocaleString('id-ID')}{' '}
-                            / malam
+                            / night
                           </span>
                         </div>
                         <div className="w-6 h-6 bg-stone-50 border border-black rounded flex items-center justify-center text-xs shadow-[1.5px_1.5px_0px_0px_black] group-hover:bg-[#ffcc00] transition-colors">

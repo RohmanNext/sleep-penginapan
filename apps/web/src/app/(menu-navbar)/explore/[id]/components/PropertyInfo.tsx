@@ -14,8 +14,8 @@ const facilityIcon = (name: string) => {
   if (n === 'wifi') return <FaWifi />;
   if (n === 'ac') return <FaSnowflake />;
   if (n === 'spa') return <FaSpa />;
-  if (n === 'parkir' || n.includes('parkir')) return <FaParking />;
-  if (n === 'pool' || n.includes('kolam')) return <FaSwimmingPool />;
+  if (n === 'parkir' || n.includes('parkir') || n.includes('parking')) return <FaParking />;
+  if (n === 'pool' || n.includes('kolam') || n.includes('pool')) return <FaSwimmingPool />;
   if (n === 'restaurant' || n === 'restoran') return <FaRestaurant />;
   if (n === 'gym') return <FaDumbbell />;
   if (n === 'laundry') return <FaTshirt />;
@@ -42,18 +42,18 @@ export const PropertyInfo: React.FC<PropertyInfoProps> = ({ item, mounted }) => 
   return (
     <div className="lg:col-span-2 space-y-10">
       {/* Title & Stats */}
-      <div className="border-b-[3px] border-black pb-6">
+      <div className="] border-black pb-6">
         <div className="flex items-center gap-3 mb-4">
           <div className="flex items-center gap-1">
             <FaMapMarkerAlt className="text-stone-400 text-sm" />
-            <span className="font-black uppercase text-[9px] tracking-widest">{item.location}</span>
+            <span className="font-semibold uppercase text-[9px] tracking-widest">{item.location}</span>
           </div>
         </div>
         <div className="pl-4 border-l-4 border-[#ffcc00] space-y-3">
-          <h2 className="text-xl font-black uppercase leading-tight italic max-w-xl">{item.title}</h2>
+          <h2 className="text-xl font-semibold uppercase leading-tight italic max-w-xl">{item.title}</h2>
           <p className="text-stone-500 font-medium leading-relaxed text-sm max-w-xl">{item.description}</p>
           {mounted && (
-            <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-black font-black uppercase text-[9px] tracking-widest shadow-[2px_2px_0px_0px_black] ${badge.color}`}>
+            <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-black font-semibold uppercase text-[9px] tracking-widest shadow-[2px_2px_0px_0px_black] ${badge.color}`}>
               {badge.icon}
               {badge.label}
             </div>
@@ -63,7 +63,7 @@ export const PropertyInfo: React.FC<PropertyInfoProps> = ({ item, mounted }) => 
 
       {/* Facilities */}
       <section className="bg-white border-[3px] border-black p-8 rounded-3xl shadow-[8px_8px_0px_0px_black]">
-        <h3 className="text-xl font-black uppercase mb-8 border-b-[3px] border-[#ffcc00] inline-block pb-1">
+        <h3 className="text-xl font-semibold uppercase mb-8] border-[#ffcc00] inline-block pb-1">
           Most Popular Facilities
         </h3>
         <div className="flex flex-wrap gap-x-8 gap-y-4">
@@ -73,7 +73,7 @@ export const PropertyInfo: React.FC<PropertyInfoProps> = ({ item, mounted }) => 
                   <span className="text-green-700 text-xl group-hover:scale-110 transition-transform">
                     {facilityIcon(f)}
                   </span>
-                  <span className="text-[10px] font-bold uppercase tracking-tight opacity-70 group-hover:opacity-100">{f.trim()}</span>
+                  <span className="text-[10px] font-semibold uppercase tracking-tight opacity-70 group-hover:opacity-100">{f.trim()}</span>
                 </div>
               ))
             : [
@@ -84,7 +84,7 @@ export const PropertyInfo: React.FC<PropertyInfoProps> = ({ item, mounted }) => 
               ].map((f, i) => (
                 <div key={i} className="flex items-center gap-2 group cursor-default">
                   <span className="text-green-700 text-xl">{f.icon === 'restaurant' ? <FaRestaurant /> : <FaUtensils />}</span>
-                  <span className="text-[10px] font-bold uppercase tracking-tight opacity-70">{f.label}</span>
+                  <span className="text-[10px] font-semibold uppercase tracking-tight opacity-70">{f.label}</span>
                 </div>
               ))}
         </div>
@@ -92,8 +92,8 @@ export const PropertyInfo: React.FC<PropertyInfoProps> = ({ item, mounted }) => 
 
       {/* Room Details Config */}
       <section className="bg-white border-[3px] border-black p-8 rounded-3xl shadow-[8px_8px_0px_0px_black] space-y-6">
-        <h3 className="text-xl font-black uppercase border-b-[3px] border-[#ffcc00] inline-block pb-1">
-          Kamar & Kapasitas Tersedia
+        <h3 className="text-xl font-semibold uppercase] border-[#ffcc00] inline-block pb-1">
+          Available Rooms &amp; Capacity
         </h3>
         
         {(() => {
@@ -108,44 +108,44 @@ export const PropertyInfo: React.FC<PropertyInfoProps> = ({ item, mounted }) => 
                 {/* Max Beds */}
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 bg-[#ffcc00] border-2 border-black rounded-xl flex items-center justify-center shadow-[2px_2px_0px_0px_black] shrink-0">
-                    <FaHotel className="text-black font-black text-xl" />
+                    <FaHotel className="text-black font-semibold text-xl" />
                   </div>
                   <div>
-                    <span className="block text-[8px] font-black uppercase text-stone-400 leading-none mb-1">Max Kasur</span>
-                    <span className="block text-xs font-black text-black leading-none">{config.maxKasur || config.count || 1} Kasur</span>
+                    <span className="block text-[8px] font-semibold uppercase text-stone-400 leading-none mb-1">Max Beds</span>
+                    <span className="block text-xs font-semibold text-black leading-none">{config.maxKasur || config.count || 1} Beds</span>
                   </div>
                 </div>
 
                 {/* Max Adults */}
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 bg-[#ff9900] border-2 border-black rounded-xl flex items-center justify-center shadow-[2px_2px_0px_0px_black] shrink-0">
-                    <FaUsers className="text-black font-black text-xl" />
+                    <FaUsers className="text-black font-semibold text-xl" />
                   </div>
                   <div>
-                    <span className="block text-[8px] font-black uppercase text-stone-400 leading-none mb-1">Max Adult</span>
-                    <span className="block text-xs font-black text-black leading-none">{config.maxAdult || config.capacityAdults || 2} Dewasa</span>
+                    <span className="block text-[8px] font-semibold uppercase text-stone-400 leading-none mb-1">Max Adults</span>
+                    <span className="block text-xs font-semibold text-black leading-none">{config.maxAdult || config.capacityAdults || 2} Adults</span>
                   </div>
                 </div>
 
                 {/* Max Children */}
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 bg-[#4a72b2] border-2 border-black rounded-xl flex items-center justify-center shadow-[2px_2px_0px_0px_black] shrink-0">
-                    <FaChild className="text-white font-black text-xl" />
+                    <FaChild className="text-white font-semibold text-xl" />
                   </div>
                   <div>
-                    <span className="block text-[8px] font-black uppercase text-stone-400 leading-none mb-1">Max Child</span>
-                    <span className="block text-xs font-black text-black leading-none">{config.maxChild ?? config.capacityChildren ?? 0} Anak</span>
+                    <span className="block text-[8px] font-semibold uppercase text-stone-400 leading-none mb-1">Max Children</span>
+                    <span className="block text-xs font-semibold text-black leading-none">{config.maxChild ?? config.capacityChildren ?? 0} Children</span>
                   </div>
                 </div>
 
                 {/* Max Rooms */}
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 bg-[#2e7d32] border-2 border-black rounded-xl flex items-center justify-center shadow-[2px_2px_0px_0px_black] shrink-0">
-                    <FaDoorOpen className="text-white font-black text-xl" />
+                    <FaDoorOpen className="text-white font-semibold text-xl" />
                   </div>
                   <div>
-                    <span className="block text-[8px] font-black uppercase text-stone-400 leading-none mb-1">Max Kamar</span>
-                    <span className="block text-xs font-black text-black leading-none">1 Kamar</span>
+                    <span className="block text-[8px] font-semibold uppercase text-stone-400 leading-none mb-1">Max Rooms</span>
+                    <span className="block text-xs font-semibold text-black leading-none">1 Room</span>
                   </div>
                 </div>
               </div>
@@ -155,15 +155,15 @@ export const PropertyInfo: React.FC<PropertyInfoProps> = ({ item, mounted }) => 
 
               {/* Right Side: Pricing display */}
               <div className="text-left md:text-right shrink-0">
-                <span className="block text-[8px] font-black uppercase text-stone-400 leading-none mb-1">Harga per hari</span>
-                <span className="block text-xl font-black text-black leading-none mb-1.5">
+                <span className="block text-[8px] font-semibold uppercase text-stone-400 leading-none mb-1">Price per night</span>
+                <span className="block text-xl font-semibold text-black leading-none mb-1.5">
                   {config.price >= 1000000
-                    ? `Rp ${(config.price / 1000000).toFixed(1).replace('.', ',')} Juta`
+                    ? `Rp ${(config.price / 1000000).toFixed(1)}M`
                     : `Rp ${config.price.toLocaleString('id-ID')}`}
                 </span>
                 {config.maxChild > 0 && (config.hargaPerChild ?? 0) > 0 && (
-                  <span className="block text-[8px] font-bold text-stone-500 uppercase">
-                    + Rp {(config.hargaPerChild ?? 0).toLocaleString('id-ID')} / tambahan anak
+                  <span className="block text-[8px] font-semibold text-stone-500 uppercase">
+                    + Rp {(config.hargaPerChild ?? 0).toLocaleString('id-ID')} / extra child
                   </span>
                 )}
               </div>
@@ -174,25 +174,25 @@ export const PropertyInfo: React.FC<PropertyInfoProps> = ({ item, mounted }) => 
 
       {/* Stay Rules */}
       <section className="bg-white border-[3px] border-black p-8 rounded-3xl shadow-[8px_8px_0px_0px_black]">
-        <h3 className="text-xl font-black uppercase mb-8">Stay Rules</h3>
+        <h3 className="text-xl font-semibold uppercase mb-8">Stay Rules</h3>
         {item.rules ? (
           <div className="text-stone-600 font-medium text-xs leading-relaxed whitespace-pre-line border-2 border-black/10 p-5 rounded-2xl bg-stone-50/50 italic">
             {item.rules}
           </div>
         ) : (
-          <p className="text-stone-400 text-xs font-bold uppercase">Tidak ada aturan khusus.</p>
+          <p className="text-stone-400 text-xs font-semibold uppercase">No specific rules.</p>
         )}
       </section>
 
       {/* FAQ */}
       <section className="bg-white border-[3px] border-black p-8 rounded-3xl shadow-[8px_8px_0px_0px_black]">
-        <h3 className="text-xl font-black uppercase mb-8">FAQ about {item.title}</h3>
+        <h3 className="text-xl font-semibold uppercase mb-8">FAQ about {item.title}</h3>
         {item.faq ? (
           <div className="text-stone-600 font-medium text-xs leading-relaxed whitespace-pre-line border-2 border-black/10 p-5 rounded-2xl bg-stone-50/50 italic">
             {item.faq}
           </div>
         ) : (
-          <p className="text-stone-400 text-xs font-bold uppercase">Belum ada FAQ.</p>
+          <p className="text-stone-400 text-xs font-semibold uppercase">No FAQ available yet.</p>
         )}
       </section>
     </div>

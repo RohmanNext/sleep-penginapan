@@ -1,208 +1,91 @@
 import { Request, Response } from 'express';
-import prisma from '../prisma';
+import { AuthRequest } from '../middleware/auth.middleware';
+import { ReviewService } from '../services/review.service';
+import { HttpReply } from '../utils/http-reply';
 
 export class ReviewController {
-  private async updatePenginapanAverageRating(penginapanId: string) {
-    const reviews = await prisma.review.findMany({
-      where: { penginapanId },
-      select: { rating: true },
-    });
+  private readonly reviewService: ReviewService;
 
-    if (reviews.length === 0) {
-      await prisma.penginapan.update({
-        where: { id: penginapanId },
-        data: { ratingRataRata: 0 },
-      });
-      return;
-    }
-
-    const totalRating = reviews.reduce((sum: number, review: { rating: number }) => sum + review.rating, 0);
-    const averageRating = totalRating / reviews.length;
-
-    await prisma.penginapan.update({
-      where: { id: penginapanId },
-      data: { ratingRataRata: parseFloat(averageRating.toFixed(2)) },
-    });
+  constructor(reviewService: ReviewService) {
+    this.reviewService = reviewService;
   }
 
-  async createReview(req: Request, res: Response) {
+  public async createReview(
+    req: AuthRequest,
+    res: Response,
+  ): Promise<Response> {
     try {
-      const { userId, penginapanId, rating, comment } = req.body;
-
-      if (!userId || !penginapanId || rating === undefined || rating < 1 || rating > 5) {
-        return res.status(400).send({ message: 'userId, penginapanId, and rating (1-5) are required.' });
+      if (!req.user?.id) {
+        return res.status(401).send({ message: 'Authentication required.' });
       }
-
-      // Check if user and penginapan exist
-      const userExists = await prisma.user.findUnique({ where: { id: userId } });
-      const penginapanExists = await prisma.penginapan.findUnique({ where: { id: penginapanId } });
-
-      if (!userExists || !penginapanExists) {
-        return res.status(404).send({ message: 'User or Penginapan not found.' });
-      }
-
-      // Check if user has a transaction (purchased/booked) for this accommodation
-      const transaction = await prisma.transaksiPenginapan.findFirst({
-        where: {
-          userId,
-          penginapanId,
-        },
-      });
-
-      if (!transaction) {
-        return res.status(403).send({ message: 'Anda hanya dapat memberikan review pada penginapan yang telah Anda beli atau pesan.' });
-      }
-
-      const newReview = await prisma.review.create({
-        data: {
-          userId,
-          penginapanId,
-          rating: Number(rating),
-          comment,
-        },
-      });
-
-      // Recalculate and update ratingRataRata
-      await this.updatePenginapanAverageRating(penginapanId);
-
+      const review = await this.reviewService.createReview(
+        req.user.id,
+        req.body?.userId,
+        req.body?.penginapanId,
+        req.body?.rating,
+        req.body?.comment,
+      );
       return res.status(201).send({
         message: 'Review created successfully.',
-        review: newReview,
+        review,
       });
-    } catch (error: any) {
-      return res.status(500).send({ message: 'Internal server error', error: error.message });
+    } catch (error: unknown) {
+      return HttpReply.handleError(res, error);
     }
   }
 
-  async getReviewsByPenginapanId(req: Request, res: Response) {
+  public async getReviewsByPenginapanId(
+    req: Request,
+    res: Response,
+  ): Promise<Response> {
     try {
-      const { penginapanId } = req.params;
-
-      const reviews = await prisma.review.findMany({
-        where: { penginapanId },
-        include: {
-          user: {
-            select: {
-              id: true,
-              nama: true,
-              username: true,
-            },
-          },
-        },
-        orderBy: { createdAt: 'desc' },
-      });
-
+      const reviews = await this.reviewService.getReviews(
+        String(req.params.penginapanId),
+      );
       return res.status(200).send(reviews);
-    } catch (error: any) {
-      return res.status(500).send({ message: 'Internal server error', error: error.message });
+    } catch (error: unknown) {
+      return HttpReply.handleError(res, error);
     }
   }
 
-  async updateReview(req: Request, res: Response) {
+  public async updateReview(
+    req: AuthRequest,
+    res: Response,
+  ): Promise<Response> {
     try {
-      const { id } = req.params;
-      const { userId, rating, comment } = req.body;
-
-      if (!userId) {
-        return res.status(400).send({ message: 'userId is required to update a review.' });
+      if (!req.user?.id) {
+        return res.status(401).send({ message: 'Authentication required.' });
       }
-
-      const review = await prisma.review.findUnique({
-        where: { id },
-      });
-
-      if (!review) {
-        return res.status(404).send({ message: 'Review not found.' });
-      }
-
-      if (review.userId !== userId) {
-        return res.status(403).send({ message: 'Anda tidak memiliki akses untuk mengubah review ini.' });
-      }
-
-      // Check if user has a transaction (purchased/booked) for this accommodation
-      const transaction = await prisma.transaksiPenginapan.findFirst({
-        where: {
-          userId,
-          penginapanId: review.penginapanId,
-        },
-      });
-
-      if (!transaction) {
-        return res.status(403).send({ message: 'Anda hanya dapat memberikan atau mengubah review pada penginapan yang telah Anda beli atau pesan.' });
-      }
-
-      const updatedData: any = {};
-      if (rating !== undefined) {
-        if (rating < 1 || rating > 5) {
-          return res.status(400).send({ message: 'Rating must be between 1 and 5.' });
-        }
-        updatedData.rating = Number(rating);
-      }
-      if (comment !== undefined) {
-        updatedData.comment = comment;
-      }
-
-      const updatedReview = await prisma.review.update({
-        where: { id },
-        data: updatedData,
-      });
-
-      // Recalculate average rating
-      await this.updatePenginapanAverageRating(review.penginapanId);
-
+      const review = await this.reviewService.updateReview(
+        String(req.params.id),
+        req.user.id,
+        req.body?.rating,
+        req.body?.comment,
+      );
       return res.status(200).send({
         message: 'Review updated successfully.',
-        review: updatedReview,
+        review,
       });
-    } catch (error: any) {
-      return res.status(500).send({ message: 'Internal server error', error: error.message });
+    } catch (error: unknown) {
+      return HttpReply.handleError(res, error);
     }
   }
 
-  async deleteReview(req: Request, res: Response) {
+  public async deleteReview(
+    req: AuthRequest,
+    res: Response,
+  ): Promise<Response> {
     try {
-      const { id } = req.params;
-      // Get userId from query param or request body
-      const userId = req.body.userId || req.query.userId;
-
-      if (!userId) {
-        return res.status(400).send({ message: 'userId is required to delete a review.' });
+      if (!req.user?.id) {
+        return res.status(401).send({ message: 'Authentication required.' });
       }
-
-      const review = await prisma.review.findUnique({
-        where: { id },
-      });
-
-      if (!review) {
-        return res.status(404).send({ message: 'Review not found.' });
-      }
-
-      if (review.userId !== userId) {
-        return res.status(403).send({ message: 'Anda tidak memiliki akses untuk menghapus review ini.' });
-      }
-
-      // Check if user has a transaction (purchased/booked) for this accommodation
-      const transaction = await prisma.transaksiPenginapan.findFirst({
-        where: {
-          userId: String(userId),
-          penginapanId: review.penginapanId,
-        },
-      });
-
-      if (!transaction) {
-        return res.status(403).send({ message: 'Anda hanya dapat mengelola review pada penginapan yang telah Anda beli atau pesan.' });
-      }
-
-      await prisma.review.delete({
-        where: { id },
-      });
-
-      // Recalculate average rating after deletion
-      await this.updatePenginapanAverageRating(review.penginapanId);
-
+      await this.reviewService.deleteReview(
+        String(req.params.id),
+        req.user.id,
+      );
       return res.status(200).send({ message: 'Review deleted successfully.' });
-    } catch (error: any) {
-      return res.status(500).send({ message: 'Internal server error', error: error.message });
+    } catch (error: unknown) {
+      return HttpReply.handleError(res, error);
     }
   }
 }

@@ -48,7 +48,7 @@ const DashboardContent: React.FC = () => {
         <div className="max-w-325 mx-auto">
           <div className="bg-white border-[3px] border-black p-8 rounded-2xl shadow-[6px_6px_0px_0px_black] flex flex-col items-center justify-center h-207.5">
             <div className="w-12 h-12 border-4 border-stone-200 border-t-black rounded-full animate-spin mb-4"></div>
-            <p className="font-black uppercase tracking-widest text-[10px] text-stone-500 animate-pulse">Memuat Dashboard...</p>
+            <p className="font-semibold uppercase tracking-widest text-[10px] text-stone-500 animate-pulse">Loading Dashboard...</p>
           </div>
         </div>
       </div>
@@ -72,7 +72,7 @@ const DashboardContent: React.FC = () => {
             <div className="bg-white border-[3px] border-black p-5 rounded-2xl shadow-[6px_6px_0px_0px_black]">
 
               {/* User Identity mini Card */}
-              <div className="flex items-center gap-3.5 pb-4 mb-4 border-b-2 border-black/10">
+              <div className="flex items-center gap-3.5 pb-4 mb-4 border-black/10">
                 <div className="w-11 h-11 border-2 border-black rounded-full overflow-hidden shrink-0 bg-stone-100">
                   <Image
   src={user.avatar || "/images/avatar.svg"}
@@ -82,8 +82,8 @@ const DashboardContent: React.FC = () => {
   className="w-full h-full object-cover grayscale"
 /> </div>
                 <div className="overflow-hidden">
-                  <p className="text-[8px] font-black text-stone-400 uppercase tracking-widest leading-none">Role: {user.role}</p>
-                  <p className="text-xs font-black truncate text-black mt-1 leading-none uppercase">{user.name || user.email}</p>
+                  <p className="text-[8px] font-semibold text-stone-400 uppercase tracking-widest leading-none">Role: {user.role}</p>
+                  <p className="text-xs font-semibold truncate text-black mt-1 leading-none uppercase">{user.name || user.email}</p>
                 </div>
               </div>
 
@@ -91,7 +91,7 @@ const DashboardContent: React.FC = () => {
               <div className="space-y-1.5">
                 <button
                   onClick={() => handleTabChange("profile")}
-                  className={`w-full flex items-center gap-3 px-4 py-3 text-xs font-black uppercase rounded-xl border-2 transition-all cursor-pointer ${isTabActive("profile") ? "bg-[#ffcc00] border-black shadow-[2.5px_2.5px_0px_0px_black]" : "bg-white border-transparent hover:border-black hover:bg-stone-50"}`}
+                  className={`w-full flex items-center gap-3 px-4 py-3 text-xs font-semibold uppercase rounded-xl border-2 transition-all cursor-pointer ${isTabActive("profile") ? "bg-[#ffcc00] border-black shadow-[2.5px_2.5px_0px_0px_black]" : "bg-white border-transparent hover:border-black hover:bg-stone-50"}`}
                 >
                   <span className="text-sm">👤</span>
                   <span>User Profile</span>
@@ -99,28 +99,28 @@ const DashboardContent: React.FC = () => {
 
                 <button
                   onClick={() => handleTabChange("saved")}
-                  className={`w-full flex items-center gap-3 px-4 py-3 text-xs font-black uppercase rounded-xl border-2 transition-all cursor-pointer ${isTabActive("saved") ? "bg-[#ffcc00] border-black shadow-[2.5px_2.5px_0px_0px_black]" : "bg-white border-transparent hover:border-black hover:bg-stone-50"}`}
+                  className={`w-full flex items-center gap-3 px-4 py-3 text-xs font-semibold uppercase rounded-xl border-2 transition-all cursor-pointer ${isTabActive("saved") ? "bg-[#ffcc00] border-black shadow-[2.5px_2.5px_0px_0px_black]" : "bg-white border-transparent hover:border-black hover:bg-stone-50"}`}
                 >
                   <span className="text-sm">🔖</span>
-                  <span>Save Penginapan</span>
+                  <span>Saved Stays</span>
                 </button>
 
                 {user.role === 'admin' && (
                   <>
                     <button
                       onClick={() => handleTabChange("admin")}
-                      className={`w-full flex items-start gap-3 px-4 py-3 text-xs font-black uppercase rounded-xl border-2 transition-all cursor-pointer ${isTabActive("admin") ? "bg-[#ffcc00] border-black shadow-[2.5px_2.5px_0px_0px_black]" : "bg-white border-transparent hover:border-black hover:bg-stone-50"}`}
+                      className={`w-full flex items-start gap-3 px-4 py-3 text-xs font-semibold uppercase rounded-xl border-2 transition-all cursor-pointer ${isTabActive("admin") ? "bg-[#ffcc00] border-black shadow-[2.5px_2.5px_0px_0px_black]" : "bg-white border-transparent hover:border-black hover:bg-stone-50"}`}
                     >
                       <span className="text-sm">🛠️</span>
-                      <span>Kelola Penginapan </span>
+                      <span>Manage Stays</span>
                     </button>
 
                     <button
                       onClick={() => handleTabChange("coupon")}
-                      className={`w-full flex items-center gap-3 px-4 py-3 text-xs font-black uppercase rounded-xl border-2 transition-all cursor-pointer ${isTabActive("coupon") ? "bg-[#ffcc00] border-black shadow-[2.5px_2.5px_0px_0px_black]" : "bg-white border-transparent hover:border-black hover:bg-stone-50"}`}
+                      className={`w-full flex items-center gap-3 px-4 py-3 text-xs font-semibold uppercase rounded-xl border-2 transition-all cursor-pointer ${isTabActive("coupon") ? "bg-[#ffcc00] border-black shadow-[2.5px_2.5px_0px_0px_black]" : "bg-white border-transparent hover:border-black hover:bg-stone-50"}`}
                     >
                       <span className="text-sm">🎟️</span>
-                      <span>Kelola Coupon </span>
+                      <span>Manage Coupons</span>
                     </button>
                   </>
                 )}
@@ -128,16 +128,16 @@ const DashboardContent: React.FC = () => {
                 {user.role === 'superadmin' && (
                   <button
                     onClick={() => handleTabChange("coupon")}
-                    className={`w-full flex items-center gap-3 px-4 py-3 text-xs font-black uppercase rounded-xl border-2 transition-all cursor-pointer ${isTabActive("coupon") ? "bg-[#ffcc00] border-black shadow-[2.5px_2.5px_0px_0px_black]" : "bg-white border-transparent hover:border-black hover:bg-stone-50"}`}
+                    className={`w-full flex items-center gap-3 px-4 py-3 text-xs font-semibold uppercase rounded-xl border-2 transition-all cursor-pointer ${isTabActive("coupon") ? "bg-[#ffcc00] border-black shadow-[2.5px_2.5px_0px_0px_black]" : "bg-white border-transparent hover:border-black hover:bg-stone-50"}`}
                   >
                     <span className="text-sm">🎟️</span>
-                    <span>Kelola Global Coupon </span>
+                    <span>Manage Global Coupons</span>
                   </button>
                 )}
 
                 <button
                   onClick={() => handleTabChange("balance")}
-                  className={`w-full flex items-center gap-3 px-4 py-3 text-xs font-black uppercase rounded-xl border-2 transition-all cursor-pointer ${isTabActive("balance") ? "bg-[#ffcc00] border-black shadow-[2.5px_2.5px_0px_0px_black]" : "bg-white border-transparent hover:border-black hover:bg-stone-50"}`}
+                  className={`w-full flex items-center gap-3 px-4 py-3 text-xs font-semibold uppercase rounded-xl border-2 transition-all cursor-pointer ${isTabActive("balance") ? "bg-[#ffcc00] border-black shadow-[2.5px_2.5px_0px_0px_black]" : "bg-white border-transparent hover:border-black hover:bg-stone-50"}`}
                 >
                   <span className="text-sm">💰</span>
                   <span>Balance</span>
@@ -169,7 +169,7 @@ const DashboardPage: React.FC = () => {
         <div className="max-w-325 mx-auto">
           <div className="bg-white border-[3px] border-black p-8 rounded-2xl shadow-[6px_6px_0px_0px_black] flex flex-col items-center justify-center h-207.5">
             <div className="w-12 h-12 border-4 border-stone-200 border-t-black rounded-full animate-spin mb-4"></div>
-            <p className="font-black uppercase tracking-widest text-[10px] text-stone-500 animate-pulse">Memuat Dashboard...</p>
+            <p className="font-semibold uppercase tracking-widest text-[10px] text-stone-500 animate-pulse">Loading Dashboard...</p>
           </div>
         </div>
       </div>

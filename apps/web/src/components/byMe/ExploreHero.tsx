@@ -38,19 +38,19 @@ const PROVINCES_BY_COUNTRY = [
     country: "Indonesia",
     provinces: [
       { name: "Bali", districts: ["Ubud", "Kuta", "Seminyak", "Canggu", "Nusa Dua"] },
-      { name: "Jawa Barat", districts: ["Lembang", "Dago", "Ciumbuleuit", "Cicendo", "Padjajaran"] },
+      { name: "West Java", districts: ["Lembang", "Dago", "Ciumbuleuit", "Cicendo", "Padjajaran"] },
       { name: "Yogyakarta", districts: ["Malioboro", "Kaliurang", "Prawirotaman", "Sleman"] },
       { name: "DKI Jakarta", districts: ["Menteng", "Kemang", "Senayan", "PIK", "Kelapa Gading"] }
     ]
   },
   {
-    country: "Jepang",
+    country: "Japan",
     provinces: [
       { name: "Tokyo", districts: ["Shibuya", "Shinjuku", "Ginza", "Akihabara"] }
     ]
   },
   {
-    country: "Korea Selatan",
+    country: "South Korea",
     provinces: [
       { name: "Seoul", districts: ["Gangnam", "Hongdae", "Myeongdong", "Itaewon"] }
     ]
@@ -88,7 +88,7 @@ export default function Hero2({ searchTerm, setSearchTerm, guests: initialGuests
   const [selectedProvince, setSelectedProvince] = useState<string | null>(null);
 
   // Memoize setSearchTerm to prevent unnecessary re-renders
-  const memoizedSetSearchTerm = useCallback(setSearchTerm, [setSearchTerm]);
+  const setSearchMemo = useCallback(setSearchTerm, [setSearchTerm]);
 
   // Client-side mount: load from cookie if exists
   useEffect(() => {
@@ -133,14 +133,14 @@ export default function Hero2({ searchTerm, setSearchTerm, guests: initialGuests
     const searchParam = urlParams.get("search");
 
     if (searchParam) {
-      memoizedSetSearchTerm(searchParam);
+      setSearchMemo(searchParam);
     } else if (savedDest && savedDest === "All") {
-      memoizedSetSearchTerm("All");
+      setSearchMemo("All");
     } else {
-      memoizedSetSearchTerm("");
+      setSearchMemo("");
     }
   }
-}, [memoizedSetSearchTerm]);
+}, [setSearchMemo]);
 
   const handleDateSelect = (selected: Date | undefined) => {
     if (!selected) return;
@@ -153,7 +153,7 @@ export default function Hero2({ searchTerm, setSearchTerm, guests: initialGuests
       setDisplayMonth(newDisplayMonth);
       eraseCookie("hero_booking_dates");
     } else {
-      // Check-out harus lebih besar atau sama dengan check-in (tidak boleh lebih kecil)
+      // Check-out must be greater than or equal to check-in
       if (selected < (date.from as Date)) {
         setDate({ from: selected, to: undefined });
         setPickingFrom(false);
@@ -194,7 +194,7 @@ export default function Hero2({ searchTerm, setSearchTerm, guests: initialGuests
         <div className="flex flex-wrap lg:flex-nowrap items-stretch gap-0 bg-white/80 backdrop-filter-sm rounded-2xl border-[3px] border-black shadow-[6px_6px_0px_0px_black] overflow-hidden">
             
             {/* Destination Search */}
-            <div className="lg:w-60 w-full shrink-0 relative border-b-[3px] lg:border-b-0 lg:border-r-[3px] border-black">
+            <div className="lg:w-60 w-full shrink-0 relative] lg: lg:border-r-[3px] border-black">
               <Popover open={isDestOpen} onOpenChange={(open) => {
                 setIsDestOpen(open);
                 if (!open) {
@@ -207,8 +207,8 @@ export default function Hero2({ searchTerm, setSearchTerm, guests: initialGuests
                     <MapPin className="w-4.5 h-4.5 stroke-[2.5px]" />
                   </div>
                   <div className="flex flex-col text-left">
-                    <span className="text-[8px] font-black text-stone-500 uppercase tracking-widest mb-0.5">Destination</span>
-                    <span className="text-black font-black text-xs uppercase tracking-tight truncate leading-none">
+                    <span className="text-[8px] font-semibold text-stone-500 uppercase tracking-widest mb-0.5">Destination</span>
+                    <span className="text-black font-semibold text-xs uppercase tracking-tight truncate leading-none">
                       {searchTerm || "Where to?"}
                     </span>
                   </div>
@@ -216,14 +216,14 @@ export default function Hero2({ searchTerm, setSearchTerm, guests: initialGuests
               </PopoverTrigger>
               <PopoverContent className="p-0 w-[320px] border-[3px] border-black rounded-2xl shadow-[6px_6px_0px_0px_black] bg-white overflow-hidden font-['Space_Grotesk']" align="start">
                 <Command className="border-none bg-white">
-                  <div className="p-4 border-b-[3px] border-black bg-stone-50 flex items-center justify-between gap-3">
+                  <div className="p-4] border-black bg-stone-50 flex items-center justify-between gap-3">
                     {selectedProvince ? (
                       <Button 
                         variant="outline" 
                         onClick={() => setSelectedProvince(null)}
-                        className="rounded-xl border-[2.5px] border-black bg-stone-200 hover:bg-stone-300 text-black font-black uppercase text-[10px] h-10 px-4 shadow-[2.5px_2.5px_0px_0px_black] active:translate-x-px active:translate-y-px active:shadow-[1px_1px_0px_0px_black] transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
+                        className="rounded-xl border-[2.5px] border-black bg-stone-200 hover:bg-stone-300 text-black font-semibold uppercase text-[10px] h-10 px-4 shadow-[2.5px_2.5px_0px_0px_black] active:translate-x-px active:translate-y-px active:shadow-[1px_1px_0px_0px_black] transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
                       >
-                        <ChevronLeft className="text-sm font-black" />
+                        <ChevronLeft className="text-sm font-semibold" />
                         Back
                       </Button>
                     ) : (
@@ -234,7 +234,7 @@ export default function Hero2({ searchTerm, setSearchTerm, guests: initialGuests
                           setCookie("hero_destination", "All");
                           setIsDestOpen(false); 
                         }}
-                        className="w-full justify-start gap-3 rounded-xl border-2 border-black bg-[#ffcc00] hover:bg-[#ffdd33] text-black font-black uppercase text-xs h-10 shadow-[2px_2px_0px_0px_black] active:translate-x-px active:translate-y-px active:shadow-[1px_1px_0px_0px_black] transition-all cursor-pointer"
+                        className="w-full justify-start gap-3 rounded-xl border-2 border-black bg-[#ffcc00] hover:bg-[#ffdd33] text-black font-semibold uppercase text-xs h-10 shadow-[2px_2px_0px_0px_black] active:translate-x-px active:translate-y-px active:shadow-[1px_1px_0px_0px_black] transition-all cursor-pointer"
                       >
                         <Navigation className="w-4 h-4 stroke-[2.5px]" />
                         All
@@ -245,14 +245,14 @@ export default function Hero2({ searchTerm, setSearchTerm, guests: initialGuests
                     <CommandInput placeholder="Search destination..." className="h-10 border-none my-1 border-black/20 focus:ring-0 font-thin placeholder:text-stone-400" />
                   )}
                   <CommandList className="max-h-75">
-                    <CommandEmpty className="p-4 text-center font-bold uppercase text-stone-500">No results found.</CommandEmpty>
+                    <CommandEmpty className="p-4 text-center font-semibold uppercase text-stone-500">No results found.</CommandEmpty>
                     
                     {!selectedProvince ? (
                       PROVINCES_BY_COUNTRY.map((countryGroup) => (
                         <CommandGroup 
                           key={countryGroup.country} 
                           heading={countryGroup.country} 
-                          className="p-2 font-black uppercase text-xs text-stone-400 border-b-2 border-black/40 last:border-0"
+                          className="p-2 font-semibold uppercase text-xs text-stone-400 border-black/40 last:border-0"
                         >
                           {countryGroup.provinces.map((prov) => (
                             <CommandItem
@@ -263,10 +263,10 @@ export default function Hero2({ searchTerm, setSearchTerm, guests: initialGuests
                               className="flex justify-between my-1 border-black/40 items-center p-3 cursor-pointer hover:bg-stone-50 rounded-xl border transition-all"
                             >
                               <div className="flex flex-col text-left">
-                                <span className="font-black text-sm text-black uppercase tracking-tight">{prov.name}</span>
+                                <span className="font-semibold text-sm text-black uppercase tracking-tight">{prov.name}</span>
                               </div>
                               <div className="flex items-center">
-                                <span className="bg-[#ffcc00] text-black text-[9px] font-black px-2 py-0.5 rounded-md uppercase border border-black shadow-[1px_1px_0px_0px_black]">Province</span>
+                                <span className="bg-[#ffcc00] text-black text-[9px] font-semibold px-2 py-0.5 rounded-md uppercase border border-black shadow-[1px_1px_0px_0px_black]">Province</span>
                               </div>
                             </CommandItem>
                           ))}
@@ -279,7 +279,7 @@ export default function Hero2({ searchTerm, setSearchTerm, guests: initialGuests
                         return (
                           <CommandGroup 
                             heading={`Districts in ${selectedProvince}`} 
-                            className="p-2 font-black uppercase text-xs text-stone-400"
+                            className="p-2 font-semibold uppercase text-xs text-stone-400"
                           >
                             {provinceObj.districts.map((dist) => (
                               <CommandItem
@@ -293,10 +293,10 @@ export default function Hero2({ searchTerm, setSearchTerm, guests: initialGuests
                                 className="flex justify-between my-1 items-center p-3 cursor-pointer hover:bg-stone-50 rounded-xl border border-black/40 transition-all"
                               >
                                 <div className="flex flex-col text-left">
-                                  <span className="font-black text-sm text-black uppercase tracking-tight">{dist}</span>
+                                  <span className="font-semibold text-sm text-black uppercase tracking-tight">{dist}</span>
                                 </div>
                                 <div className="flex items-center">
-                                  <span className="bg-[#0055ff] text-white text-[9px] font-black px-2 py-0.5 rounded-md uppercase border border-black shadow-[1px_1px_0px_0px_black]">District</span>
+                                  <span className="bg-[#0055ff] text-white text-[9px] font-semibold px-2 py-0.5 rounded-md uppercase border border-black shadow-[1px_1px_0px_0px_black]">District</span>
                                 </div>
                               </CommandItem>
                             ))}
@@ -311,7 +311,7 @@ export default function Hero2({ searchTerm, setSearchTerm, guests: initialGuests
           </div>
 
           {/* Stay Date */}
-          <div className="lg:flex-1 w-full shrink-0 relative border-b-[3px] lg:border-b-0 border-r-0 lg:border-r-[3px] border-black">
+          <div className="lg:flex-1 w-full shrink-0 relative] lg: border-r-0 lg:border-r-[3px] border-black">
             <Popover>
               <PopoverTrigger className="w-full h-full">
                 <div className="flex items-center gap-3.5 h-full px-5 py-4 hover:bg-stone-50 transition-colors cursor-pointer group">
@@ -319,8 +319,8 @@ export default function Hero2({ searchTerm, setSearchTerm, guests: initialGuests
                     <CalendarIcon className="w-4.5 h-4.5 stroke-[2.5px]" />
                   </div>
                   <div className="flex flex-col text-left">
-                    <span className="text-[8px] font-black text-stone-500 uppercase tracking-widest mb-0.5">Stay Date</span>
-                    <span className="text-black font-black text-xs uppercase tracking-tight truncate leading-none">
+                    <span className="text-[8px] font-semibold text-stone-500 uppercase tracking-widest mb-0.5">Stay Date</span>
+                    <span className="text-black font-semibold text-xs uppercase tracking-tight truncate leading-none">
                       {hasSelectedDates && date.from && date.to ? (
                         `${format(date.from, "dd MMM")} - ${format(date.to, "dd MMM")}`
                       ) : (
@@ -329,7 +329,7 @@ export default function Hero2({ searchTerm, setSearchTerm, guests: initialGuests
                     </span>
                   </div>
                   {hasSelectedDates && date.from && date.to && (
-                    <span className="text-[8px] font-black text-blue-800 bg-blue-50 border-2 border-black px-1.5 py-0.5 rounded-md ml-auto shadow-[1.5px_1.5px_0px_0px_black] uppercase">
+                    <span className="text-[8px] font-semibold text-blue-800 bg-blue-50 border-2 border-black px-1.5 py-0.5 rounded-md ml-auto shadow-[1.5px_1.5px_0px_0px_black] uppercase">
                       {Math.max(1, Math.ceil((date.to.getTime() - date.from.getTime()) / (1000 * 60 * 60 * 24)))} Night
                     </span>
                   )}
@@ -364,7 +364,7 @@ export default function Hero2({ searchTerm, setSearchTerm, guests: initialGuests
                     return false;
                   }}
                   footer={
-                    <p className="text-center text-[10px] font-black uppercase text-stone-500 py-2 border-t border-black/10 mt-2">
+                    <p className="text-center text-[10px] font-semibold uppercase text-stone-500 py-2 border-black/10 mt-2">
                       {pickingFrom ? "Select Check-in Date" : "Select Check-out Date"}
                     </p>
                   }
@@ -374,7 +374,7 @@ export default function Hero2({ searchTerm, setSearchTerm, guests: initialGuests
           </div>
 
           {/* Guests */}
-          <div className="lg:w-60 w-full shrink-0 relative border-b-[3px] lg:border-b-0 border-black">
+          <div className="lg:w-60 w-full shrink-0 relative] lg: border-black">
             <Popover open={isGuestsOpen} onOpenChange={setIsGuestsOpen}>
               <PopoverTrigger className="w-full h-full">
                 <div className="flex items-center justify-between h-full px-5 py-4 hover:bg-stone-50 transition-colors cursor-pointer group">
@@ -383,8 +383,8 @@ export default function Hero2({ searchTerm, setSearchTerm, guests: initialGuests
                       <Users className="w-4.5 h-4.5 stroke-[2.5px]" />
                     </div>
                     <div className="flex flex-col text-left">
-                      <span className="text-[8px] font-black text-stone-500 uppercase tracking-widest mb-0.5">Guests</span>
-                      <span className="text-black font-black text-xs uppercase tracking-tight truncate leading-none">
+                      <span className="text-[8px] font-semibold text-stone-500 uppercase tracking-widest mb-0.5">Guests</span>
+                      <span className="text-black font-semibold text-xs uppercase tracking-tight truncate leading-none">
                         {hasSelectedGuests ? (
                           `${guests.adults} Ad, ${guests.children} Ch, ${guests.rooms} Rm`
                         ) : (
@@ -406,7 +406,7 @@ export default function Hero2({ searchTerm, setSearchTerm, guests: initialGuests
                     <div key={item.label} className="flex justify-between items-center">
                       <div className="flex items-center gap-3">
                         <div className="text-[#ffcc00] bg-black p-1.5 rounded-lg border-2 border-black shadow-[1.5px_1.5px_0px_0px_black]">{item.icon}</div>
-                        <span className="font-black text-sm text-black uppercase tracking-tight">{item.label}</span>
+                        <span className="font-semibold text-sm text-black uppercase tracking-tight">{item.label}</span>
                       </div>
                       <div className="flex items-center gap-4">
                         <Button
@@ -426,7 +426,7 @@ export default function Hero2({ searchTerm, setSearchTerm, guests: initialGuests
                         >
                           <Minus className="w-3 h-3 stroke-[3px]" />
                         </Button>
-                        <span className="font-black text-sm text-black w-4 text-center">{guests[item.key as keyof typeof guests]}</span>
+                        <span className="font-semibold text-sm text-black w-4 text-center">{guests[item.key as keyof typeof guests]}</span>
                         <Button
                           variant="outline"
                           size="icon"
@@ -458,7 +458,7 @@ export default function Hero2({ searchTerm, setSearchTerm, guests: initialGuests
                         eraseCookie("hero_booking_guests");
                         setIsGuestsOpen(false);
                       }}
-                      className="flex-1 cursor-pointer bg-[#e63b2e] hover:bg-[#ff4d4d] text-white border-2 border-black h-11 rounded-xl shadow-[2px_2px_0px_0px_black] hover:translate-x-px hover:translate-y-px hover:shadow-[1.5px_1.5px_0px_0px_black] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none font-black uppercase text-xs tracking-wider transition-all"
+                      className="flex-1 cursor-pointer bg-[#e63b2e] hover:bg-[#ff4d4d] text-white border-2 border-black h-11 rounded-xl shadow-[2px_2px_0px_0px_black] hover:translate-x-px hover:translate-y-px hover:shadow-[1.5px_1.5px_0px_0px_black] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none font-semibold uppercase text-xs tracking-wider transition-all"
                     >
                       Clear
                     </Button>
@@ -468,7 +468,7 @@ export default function Hero2({ searchTerm, setSearchTerm, guests: initialGuests
                         setCookie("hero_booking_guests", JSON.stringify(guests));
                         setIsGuestsOpen(false);
                       }}
-                      className="flex-2 cursor-pointer bg-black hover:bg-stone-900 text-white border-2 border-black h-11 rounded-xl shadow-[3px_3px_0px_0px_black] hover:translate-x-px hover:translate-y-px hover:shadow-[2px_2px_0px_0px_black] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none font-black uppercase text-xs tracking-wider transition-all"
+                      className="flex-2 cursor-pointer bg-black hover:bg-stone-900 text-white border-2 border-black h-11 rounded-xl shadow-[3px_3px_0px_0px_black] hover:translate-x-px hover:translate-y-px hover:shadow-[2px_2px_0px_0px_black] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none font-semibold uppercase text-xs tracking-wider transition-all"
                     >
                       Done
                     </Button>
@@ -502,7 +502,7 @@ export default function Hero2({ searchTerm, setSearchTerm, guests: initialGuests
               }
               router.push(`/explore?${urlParams.toString()}`);
             }}
-            className="lg:w-40 w-full flex items-center justify-center gap-2 bg-[#ffcc00]/80 hover:bg-[#ffdd33]/80 active:bg-[#e6b800]/80 backdrop-filter-sm text-black font-black uppercase text-xs tracking-widest lg:border-l-[3px] border-black transition-colors py-4 px-5 shrink-0 cursor-pointer"
+            className="lg:w-40 w-full flex items-center justify-center gap-2 bg-[#ffcc00]/80 hover:bg-[#ffdd33]/80 active:bg-[#e6b800]/80 backdrop-filter-sm text-black font-semibold uppercase text-xs tracking-widest lg:border-l-[3px] border-black transition-colors py-4 px-5 shrink-0 cursor-pointer"
           >
             <span>Search</span>
             <Search className="w-4 h-4 stroke-[3px]" />

@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { useAuthStore } from '@/store/authStore';
 import api from '@/lib/api';
 import { FaExternalLinkAlt, FaArrowRight } from 'react-icons/fa';
+import type { ApiCoupon } from '@/types/api.types';
 
 interface CouponData {
   id: string;
@@ -71,21 +72,21 @@ const Promos: React.FC = () => {
   useEffect(() => {
     const fetchCoupons = async () => {
       try {
-        const { data } = await api.get('/cupons');
-        const globalOnly = (data || []).filter((cp: any) => !cp.penginapanId);
-        const mapped = globalOnly.map((cp: any) => ({
+        const { data } = await api.get<ApiCoupon[]>('/cupons');
+        const globalOnly = (data || []).filter((cp) => !cp.penginapanId);
+        const mapped = globalOnly.map((cp) => ({
           id: cp.id,
           code: cp.code,
           discount: `${cp.discountPercent}%`,
           hotelTitle: 'Special Deal',
           isForNewUser: false,
           isSpecial: false,
-          endDate: cp.expiredAt,
+          endDate: cp.expiredAt ?? undefined,
           penginapanId: cp.penginapanId ?? null,
         }));
         setCoupons(mapped);
       } catch (err) {
-        console.error('Gagal memuat kupon landing page:', err);
+        console.error('Failed to load landing page coupons:', err);
       }
     };
     fetchCoupons();
@@ -99,8 +100,8 @@ const Promos: React.FC = () => {
 
   const handleClaim = async (code: string) => {
     if (!user) {
-      toast.error('Masuk Terlebih Dahulu', {
-        description: 'Silakan login untuk mengklaim kupon stay khusus Anda!',
+      toast.error('Sign In First', {
+        description: 'Please log in to claim your special stay coupon!',
       });
       return;
     }
@@ -113,11 +114,11 @@ const Promos: React.FC = () => {
         localStorage.setItem(key, JSON.stringify(updated));
         setClaimedCodes(updated);
       }
-      toast.success('Kupon Berhasil Diklaim!', {
-        description: `Kode ${code} disalin ke clipboard dan siap digunakan.`,
+      toast.success('Coupon Claimed!', {
+        description: `Code ${code} copied to clipboard and ready to use.`,
       });
     } catch {
-      toast.error('Gagal menyalin kupon');
+      toast.error('Failed to copy coupon');
     }
   };
 
@@ -129,8 +130,8 @@ const Promos: React.FC = () => {
         ? `Rp ${promo.discount.toLocaleString()}`
         : promo.discount;
     const validityText = promo.endDate
-      ? `Berlaku s/d ${new Date(promo.endDate).toLocaleDateString('id-ID')}`
-      : 'Flash Sale Terbatas';
+      ? `Valid until ${new Date(promo.endDate).toLocaleDateString('en-US')}`
+      : 'Limited Flash Sale';
     const isClaimed = claimedCodes.includes(promo.code);
     const isNewUser = !!promo.isForNewUser;
     const exploreHref = promo.penginapanId
@@ -154,7 +155,7 @@ const Promos: React.FC = () => {
 
   return (
     <section className="w-full mb-24 text-center font-['Space_Grotesk']">
-      <h2 className="text-lg lg:text-xl font-black mb-8 text-center uppercase tracking-tight px-4">
+      <h2 className="text-lg lg:text-xl font-semibold mb-8 text-center uppercase tracking-tight px-4">
         Stay Coupon
       </h2>
 
@@ -164,8 +165,8 @@ const Promos: React.FC = () => {
             <div key={i} className="flex flex-col w-full min-w-0">
               <div className="border-[3px] border-black/10 border-dashed rounded-3xl min-h-55 w-full flex items-center justify-center bg-stone-50/50">
                 {i === 1 && (
-                  <p className="font-black uppercase text-[10px] text-stone-300 tracking-wider">
-                    Belum ada promo
+                  <p className="font-semibold uppercase text-[10px] text-stone-300 tracking-wider">
+                    No promos yet
                   </p>
                 )}
               </div>
@@ -189,11 +190,11 @@ const Promos: React.FC = () => {
                 <div
                   className={`absolute -right-4 -top-4 w-20 h-20 ${promo.style.badge} rounded-full border-[3px] border-[#1a1a1a] flex flex-col items-center justify-center ${promo.style.rotate} shadow-[2px_2px_0px_0px_black] z-10`}
                 >
-                  <span className="text-[7px] font-black uppercase text-black/60 leading-none">
-                    Potongan
+                  <span className="text-[7px] font-semibold uppercase text-black/60 leading-none">
+                    Discount
                   </span>
                   <span
-                    className={`font-black text-[11px] ${promo.style.badgeText} leading-tight text-center px-1 truncate max-w-full`}
+                    className={`font-semibold text-[11px] ${promo.style.badgeText} leading-tight text-center px-1 truncate max-w-full`}
                   >
                     {promo.discountLabel}
                   </span>
@@ -201,24 +202,24 @@ const Promos: React.FC = () => {
 
                 {/* Upper Content */}
                 <div className="relative z-10 pr-10">
-                  <span className="text-[9px] font-black uppercase bg-black/10 px-2 py-0.5 rounded border border-black/10 tracking-wider">
+                  <span className="text-[9px] font-semibold uppercase bg-black/10 px-2 py-0.5 rounded border border-black/10 tracking-wider">
                     {promo.isNewUser ? 'New User' : 'Global Coupon'}
                   </span>
                   <h3
-                    className="text-base font-black uppercase mt-3 mb-1 leading-tight tracking-tight truncate max-w-42.5"
+                    className="text-base font-semibold uppercase mt-3 mb-1 leading-tight tracking-tight truncate max-w-42.5"
                     title={promo.title}
                   >
                     {promo.title}
                   </h3>
-                  <p className="font-bold text-[9px] opacity-75 uppercase tracking-wider">
+                  <p className="font-semibold text-[9px] opacity-75 uppercase tracking-wider">
                     {promo.validityText}
                   </p>
                   <div className="flex flex-wrap gap-1 mt-2">
-                    <span className="text-[8px] font-black uppercase bg-[#e63b2e] text-white border border-black px-1.5 py-0.5 rounded shadow-[0.5px_0.5px_0px_0px_black]">
-                      Sekali Pakai
+                    <span className="text-[8px] font-semibold uppercase bg-[#e63b2e] text-white border border-black px-1.5 py-0.5 rounded shadow-[0.5px_0.5px_0px_0px_black]">
+                      One-Time Use
                     </span>
-                    <span className="text-[8px] font-black uppercase bg-black/20 border border-black/20 px-1.5 py-0.5 rounded">
-                      Khusus User
+                    <span className="text-[8px] font-semibold uppercase bg-black/20 border border-black/20 px-1.5 py-0.5 rounded">
+                      Members Only
                     </span>
                   </div>
                 </div>
@@ -229,30 +230,30 @@ const Promos: React.FC = () => {
                 {/* Bottom: Code + Claim */}
                 <div className="relative z-10 flex items-center justify-between gap-3">
                   <div className="flex flex-col">
-                    <span className="text-[8px] font-black text-black/45 uppercase leading-none">
-                      Kode Promo
+                    <span className="text-[8px] font-semibold text-black/45 uppercase leading-none">
+                      Promo Code
                     </span>
-                    <span className="text-xs font-black uppercase tracking-wider font-mono mt-0.5">
+                    <span className="text-xs font-semibold uppercase tracking-wider font-mono mt-0.5">
                       {promo.code}
                     </span>
                   </div>
                   <button
                     onClick={() => handleClaim(promo.code)}
-                    className={`cursor-pointer font-black text-xs uppercase px-4 py-2 border-[3px] border-[#1a1a1a] rounded-xl transition-all shadow-[2px_2px_0px_0px_black] hover:shadow-[1px_1px_0px_0px_black] hover:translate-x-px hover:translate-y-px ${promo.isClaimed ? 'bg-[#fff9e6] text-[#b38f00] hover:bg-[#ffcc00]' : 'bg-white text-black hover:bg-[#ffcc00]'}`}
+                    className={`cursor-pointer font-semibold text-xs uppercase px-4 py-2 border-[3px] border-[#1a1a1a] rounded-xl transition-all shadow-[2px_2px_0px_0px_black] hover:shadow-[1px_1px_0px_0px_black] hover:translate-x-px hover:translate-y-px ${promo.isClaimed ? 'bg-[#fff9e6] text-[#b38f00] hover:bg-[#ffcc00]' : 'bg-white text-black hover:bg-[#ffcc00]'}`}
                   >
                     {promo.isClaimed ? 'Claimed ✓' : 'Claim'}
                   </button>
                 </div>
               </div>
 
-              {/* Link penginapan di bawah card — hanya untuk kupon non-global */}
+              {/* Property link below card — only for property-specific coupons */}
               {promo.exploreHref ? (
                 <Link
                   href={promo.exploreHref}
-                  className="mt-2 inline-flex items-center gap-1 font-black text-[10px] text-blue-600 hover:underline uppercase tracking-wider self-center"
+                  className="mt-2 inline-flex items-center gap-1 font-semibold text-[10px] text-blue-600 hover:underline uppercase tracking-wider self-center"
                 >
                   <FaExternalLinkAlt className="text-[13px]" />
-                  Lihat Penginapan
+                  View Property
                 </Link>
               ) : (
                 <div className="mt-2 h-5" />
@@ -266,10 +267,10 @@ const Promos: React.FC = () => {
       <div className="mt-12 text-center">
         <Link
           href="/cupon"
-          className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-white border-[3px] border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] rounded-xl text-xs font-black uppercase tracking-wider hover:bg-[#ffcc00] hover:translate-x-px hover:translate-y-px hover:shadow-[2px_2px_0px_0px_black] transition-all group cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-white border-[3px] border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] rounded-xl text-xs font-semibold uppercase tracking-wider hover:bg-[#ffcc00] hover:translate-x-px hover:translate-y-px hover:shadow-[2px_2px_0px_0px_black] transition-all group cursor-pointer"
         >
-          Lihat Promo Lainnya
-          <FaArrowRight className="text-sm font-black group-hover:translate-x-0.5 transition-transform" />
+          See More Promos
+          <FaArrowRight className="text-sm font-semibold group-hover:translate-x-0.5 transition-transform" />
         </Link>
       </div>
     </section>

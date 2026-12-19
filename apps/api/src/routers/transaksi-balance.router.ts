@@ -1,24 +1,38 @@
-import { TransaksiBalanceController } from '../controllers/transaksi-balance.controller';
 import { Router } from 'express';
-import { verifyToken } from '../middleware/auth.middleware';
+import { TransaksiBalanceController } from '../controllers/transaksi-balance.controller';
+import { AuthMiddleware, AuthRequest } from '../middleware/auth.middleware';
 
 export class TransaksiBalanceRouter {
-  private router: Router;
-  private controller: TransaksiBalanceController;
+  private readonly router: Router;
+  private readonly controller: TransaksiBalanceController;
+  private readonly authMiddleware: AuthMiddleware;
 
-  constructor() {
-    this.controller = new TransaksiBalanceController();
+  constructor(
+    controller: TransaksiBalanceController,
+    authMiddleware: AuthMiddleware,
+  ) {
+    this.controller = controller;
+    this.authMiddleware = authMiddleware;
     this.router = Router();
     this.initializeRoutes();
   }
 
   private initializeRoutes(): void {
-    this.router.post('/', verifyToken, (req, res) => this.controller.createTransaksiBalance(req, res));
-    this.router.post('/withdraw', verifyToken, (req, res) => this.controller.withdrawBalance(req, res));
-    this.router.get('/user/:userId', verifyToken, (req, res) => this.controller.getTransaksiBalanceByUserId(req, res));
+    this.router.post('/', this.authMiddleware.verifyToken, (req, res) =>
+      this.controller.createTransaksiBalance(req as AuthRequest, res),
+    );
+    this.router.post('/withdraw', this.authMiddleware.verifyToken, (req, res) =>
+      this.controller.withdrawBalance(req as AuthRequest, res),
+    );
+    this.router.get(
+      '/user/:userId',
+      this.authMiddleware.verifyToken,
+      (req, res) =>
+        this.controller.getTransaksiBalanceByUserId(req as AuthRequest, res),
+    );
   }
 
-  getRouter(): Router {
+  public getRouter(): Router {
     return this.router;
   }
 }

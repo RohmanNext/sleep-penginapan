@@ -40,7 +40,10 @@ function Calendar({
       locale={locale}
       formatters={{
         formatMonthDropdown: (date) =>
-          date.toLocaleString((locale as any)?.code, { month: "short" }),
+          date.toLocaleString(
+            (locale as (Partial<Locale> & { code?: string }) | undefined)?.code,
+            { month: "short" },
+          ),
         ...formatters,
       }}
       classNames={{
@@ -119,7 +122,7 @@ function Calendar({
           defaultClassNames.range_end
         ),
         today: cn(
-          "rounded-(--cell-radius) font-black text-black bg-transparent data-[selected=true]:rounded-none",
+          "rounded-(--cell-radius) font-semibold text-black bg-transparent data-[selected=true]:rounded-none",
           defaultClassNames.today
         ),
         outside: cn(
@@ -198,7 +201,9 @@ function CalendarDayButton({
     <Button
       variant="ghost"
       size="icon"
-      data-day={day.date.toLocaleDateString((locale as any)?.code)}
+      data-day={day.date.toLocaleDateString(
+        (locale as (Partial<Locale> & { code?: string }) | undefined)?.code,
+      )}
       data-selected-single={
         modifiers.selected &&
         !modifiers.range_start &&

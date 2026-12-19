@@ -36,7 +36,7 @@ async function main() {
       email: 'superadmin@superadmin.com',
       password: hashPassword('superadmin123'),
       role: 'superadmin',
-      address: 'Pusat Pemerintahan, Jakarta',
+      address: 'Central District, Jakarta',
       tanggalLahir: new Date('1985-01-01'),
       balance: { create: { saldo: 4000000 } },
     },
@@ -49,7 +49,7 @@ async function main() {
       email: 'admin@admin.com',
       password: hashPassword('admin123'),
       role: 'admin',
-      address: 'Mirota Kampus, Yogyakarta',
+      address: 'Campus District, Yogyakarta',
       tanggalLahir: new Date('1990-01-01'),
       balance: { create: { saldo: 4000000 } },
     },
@@ -62,51 +62,51 @@ async function main() {
       email: 'user@user.com',
       password: hashPassword('user123'),
       role: 'user',
-      address: 'Jl. Sudirman No. 123, Jakarta',
+      address: '123 Sudirman St, Jakarta',
       tanggalLahir: new Date('1995-05-15'),
       balance: { create: { saldo: 4000000 } },
     },
   });
 
-  // ─── 2. Kategori Penginapan ───────────────────────────────────────────────────
+  // ─── 2. Stay Categories ──────────────────────────────────────────────────────
   const kategoriList = ['hotel', 'villa', 'apartement', 'guest house', 'kost', 'resort', 'cabin', 'penginapan danau'];
   const katMap: Record<string, { id: string; nama: string }> = {};
   for (const name of kategoriList) {
     katMap[name] = await prisma.kategoriPenginapan.create({ data: { nama: name } });
   }
 
-  // ─── 3. Destinasi (25 unik, 4 negara) ────────────────────────────────────────
-  // Indonesia: 10, Jepang: 6, Korea Selatan: 5, Thailand: 4
+  // ─── 3. Destinations (25 unique across 4 countries) ──────────────────────────
+  // Indonesia: 10, Japan: 6, South Korea: 5, Thailand: 4
   const destinasiData = [
     // Indonesia (10)
-    { negara: 'Indonesia', provinsi: 'Bali',               daerah: 'Ubud' },
-    { negara: 'Indonesia', provinsi: 'Bali',               daerah: 'Seminyak' },
-    { negara: 'Indonesia', provinsi: 'Jawa Barat',         daerah: 'Bandung' },
-    { negara: 'Indonesia', provinsi: 'Jawa Barat',         daerah: 'Lembang' },
-    { negara: 'Indonesia', provinsi: 'DKI Jakarta',        daerah: 'Jakarta Selatan' },
-    { negara: 'Indonesia', provinsi: 'Jawa Timur',         daerah: 'Malang' },
-    { negara: 'Indonesia', provinsi: 'Yogyakarta',         daerah: 'Sleman' },
-    { negara: 'Indonesia', provinsi: 'Sumatera Utara',     daerah: 'Danau Toba' },
-    { negara: 'Indonesia', provinsi: 'Nusa Tenggara Barat',daerah: 'Lombok' },
-    { negara: 'Indonesia', provinsi: 'Papua',              daerah: 'Raja Ampat' },
-    // Jepang (6)
-    { negara: 'Jepang',    provinsi: 'Tokyo',              daerah: 'Shinjuku' },
-    { negara: 'Jepang',    provinsi: 'Tokyo',              daerah: 'Shibuya' },
-    { negara: 'Jepang',    provinsi: 'Kyoto',              daerah: 'Kyoto' },
-    { negara: 'Jepang',    provinsi: 'Osaka',              daerah: 'Osaka' },
-    { negara: 'Jepang',    provinsi: 'Hokkaido',           daerah: 'Sapporo' },
-    { negara: 'Jepang',    provinsi: 'Hokkaido',           daerah: 'Niseko' },
-    // Korea Selatan (5)
-    { negara: 'Korea Selatan', provinsi: 'Seoul',          daerah: 'Gangnam' },
-    { negara: 'Korea Selatan', provinsi: 'Seoul',          daerah: 'Hongdae' },
-    { negara: 'Korea Selatan', provinsi: 'Busan',          daerah: 'Haeundae' },
-    { negara: 'Korea Selatan', provinsi: 'Jeju',           daerah: 'Jeju City' },
-    { negara: 'Korea Selatan', provinsi: 'Jeju',           daerah: 'Seogwipo' },
+    { negara: 'Indonesia', provinsi: 'Bali',                daerah: 'Ubud' },
+    { negara: 'Indonesia', provinsi: 'Bali',                daerah: 'Seminyak' },
+    { negara: 'Indonesia', provinsi: 'West Java',           daerah: 'Bandung' },
+    { negara: 'Indonesia', provinsi: 'West Java',           daerah: 'Lembang' },
+    { negara: 'Indonesia', provinsi: 'DKI Jakarta',         daerah: 'South Jakarta' },
+    { negara: 'Indonesia', provinsi: 'East Java',           daerah: 'Malang' },
+    { negara: 'Indonesia', provinsi: 'Yogyakarta',          daerah: 'Sleman' },
+    { negara: 'Indonesia', provinsi: 'North Sumatra',       daerah: 'Lake Toba' },
+    { negara: 'Indonesia', provinsi: 'West Nusa Tenggara',  daerah: 'Lombok' },
+    { negara: 'Indonesia', provinsi: 'Papua',               daerah: 'Raja Ampat' },
+    // Japan (6)
+    { negara: 'Japan',     provinsi: 'Tokyo',               daerah: 'Shinjuku' },
+    { negara: 'Japan',     provinsi: 'Tokyo',               daerah: 'Shibuya' },
+    { negara: 'Japan',     provinsi: 'Kyoto',               daerah: 'Kyoto' },
+    { negara: 'Japan',     provinsi: 'Osaka',               daerah: 'Osaka' },
+    { negara: 'Japan',     provinsi: 'Hokkaido',            daerah: 'Sapporo' },
+    { negara: 'Japan',     provinsi: 'Hokkaido',            daerah: 'Niseko' },
+    // South Korea (5)
+    { negara: 'South Korea', provinsi: 'Seoul',             daerah: 'Gangnam' },
+    { negara: 'South Korea', provinsi: 'Seoul',             daerah: 'Hongdae' },
+    { negara: 'South Korea', provinsi: 'Busan',             daerah: 'Haeundae' },
+    { negara: 'South Korea', provinsi: 'Jeju',              daerah: 'Jeju City' },
+    { negara: 'South Korea', provinsi: 'Jeju',              daerah: 'Seogwipo' },
     // Thailand (4)
-    { negara: 'Thailand',  provinsi: 'Bangkok',            daerah: 'Bangkok' },
-    { negara: 'Thailand',  provinsi: 'Chiang Mai',         daerah: 'Chiang Mai' },
-    { negara: 'Thailand',  provinsi: 'Phuket',             daerah: 'Patong' },
-    { negara: 'Thailand',  provinsi: 'Phuket',             daerah: 'Kata' },
+    { negara: 'Thailand',  provinsi: 'Bangkok',             daerah: 'Bangkok' },
+    { negara: 'Thailand',  provinsi: 'Chiang Mai',          daerah: 'Chiang Mai' },
+    { negara: 'Thailand',  provinsi: 'Phuket',              daerah: 'Patong' },
+    { negara: 'Thailand',  provinsi: 'Phuket',              daerah: 'Kata' },
   ];
 
   const destInstances: { id: string; negara: string; provinsi: string; daerah: string }[] = [];
@@ -116,48 +116,48 @@ async function main() {
 
   // ─── 4. Image helper ─────────────────────────────────────────────────────────
   const imgPrefix = (negara: string) => {
-    if (negara === 'Korea Selatan') return 'korea_selatan';
-    if (negara === 'Jepang') return 'jepang';
+    if (negara === 'South Korea') return 'korea_selatan';
+    if (negara === 'Japan') return 'jepang';
     if (negara === 'Thailand') return 'thailand';
     return 'indonesia';
   };
 
-  // ─── 5. Penginapan data (25) ──────────────────────────────────────────────────
+  // ─── 5. Stay data (25) ───────────────────────────────────────────────────────
   const penginapanData = [
     // Indonesia
-    { title: 'Villa Ubud Tropis', dest: 0, kat: 'villa',           desc: 'Villa mewah di tengah hutan tropis Ubud dengan kolam renang infinity dan pemandangan sawah yang memukau.', addr: 'Jl. Raya Ubud No. 12, Ubud, Bali', imgSet: 1 },
-    { title: 'Resort Seminyak Pantai', dest: 1, kat: 'resort',     desc: 'Resort tepi pantai di Seminyak dengan akses langsung ke pantai, spa eksklusif, dan restoran fine dining.', addr: 'Jl. Kayu Aya No. 88, Seminyak, Bali', imgSet: 2 },
-    { title: 'Hotel Bandung Heritage', dest: 2, kat: 'hotel',      desc: 'Hotel bersejarah di pusat kota Bandung dengan arsitektur kolonial Belanda dan fasilitas modern.', addr: 'Jl. Asia Afrika No. 45, Bandung, Jawa Barat', imgSet: 4 },
-    { title: 'Cabin Lembang Sejuk', dest: 3, kat: 'cabin',         desc: 'Kabin nyaman di pegunungan Lembang dengan udara segar, pemandangan kebun teh, dan perapian hangat.', addr: 'Jl. Raya Lembang No. 7, Lembang, Jawa Barat', imgSet: 4 },
-    { title: 'Apartement Jakarta Selatan', dest: 4, kat: 'apartement', desc: 'Apartemen modern di jantung Jakarta Selatan, dekat pusat bisnis dan hiburan kelas dunia.', addr: 'Jl. Sudirman No. 100, Jakarta Selatan', imgSet: 5 },
-    { title: 'Guest House Malang Kota', dest: 5, kat: 'guest house', desc: 'Guest house nyaman di kota Malang dengan suasana rumahan, dekat wisata alam dan kuliner khas.', addr: 'Jl. Ijen No. 23, Malang, Jawa Timur', imgSet: 6 },
-    { title: 'Hotel Sleman Yogya', dest: 6, kat: 'hotel',          desc: 'Hotel bintang empat di Sleman dengan akses mudah ke Candi Prambanan dan Keraton Yogyakarta.', addr: 'Jl. Kaliurang KM 8, Sleman, Yogyakarta', imgSet: 7 },
-    { title: 'Penginapan Danau Toba', dest: 7, kat: 'penginapan danau', desc: 'Penginapan tepi Danau Toba dengan pemandangan danau vulkanik terbesar di dunia yang spektakuler.', addr: 'Jl. Danau Toba No. 5, Parapat, Sumatera Utara', imgSet: 8 },
-    { title: 'Villa Lombok Gili', dest: 8, kat: 'villa',           desc: 'Villa eksklusif di Lombok dengan akses ke Gili Islands, snorkeling, dan pantai pasir putih.', addr: 'Jl. Raya Senggigi No. 15, Lombok, NTB', imgSet: 9 },
-    { title: 'Resort Raja Ampat', dest: 9, kat: 'resort',          desc: 'Resort mewah di Raja Ampat dengan bungalow di atas air, diving world-class, dan keindahan bawah laut.', addr: 'Jl. Waisai No. 3, Raja Ampat, Papua', imgSet: 10 },
-    // Jepang
-    { title: 'Hotel Shinjuku Modern', dest: 10, kat: 'hotel',      desc: 'Hotel modern di Shinjuku Tokyo dengan pemandangan kota yang menakjubkan dan akses mudah ke transportasi.', addr: '2-1 Shinjuku, Shinjuku-ku, Tokyo', imgSet: 1 },
-    { title: 'Apartement Shibuya Crossing', dest: 11, kat: 'apartement', desc: 'Apartemen stylish di Shibuya, langkah kaki dari persimpangan paling terkenal di dunia.', addr: '1-1 Dogenzaka, Shibuya-ku, Tokyo', imgSet: 2 },
-    { title: 'Ryokan Kyoto Tradisional', dest: 12, kat: 'guest house', desc: 'Ryokan autentik di Kyoto dengan kamar tatami, onsen pribadi, dan sarapan kaiseki tradisional.', addr: '12 Gion-machi, Higashiyama-ku, Kyoto', imgSet: 3 },
-    { title: 'Hotel Osaka Dotonbori', dest: 13, kat: 'hotel',      desc: 'Hotel di jantung Osaka dekat Dotonbori, surga kuliner dan hiburan malam yang tidak pernah tidur.', addr: '1-7 Dotonbori, Chuo-ku, Osaka', imgSet: 4 },
-    { title: 'Cabin Sapporo Salju', dest: 14, kat: 'cabin',        desc: 'Kabin hangat di Sapporo Hokkaido, sempurna untuk ski musim dingin dan festival salju terkenal.', addr: '5-1 Odori, Chuo-ku, Sapporo, Hokkaido', imgSet: 5 },
-    { title: 'Resort Niseko Ski', dest: 15, kat: 'resort',         desc: 'Resort ski premium di Niseko dengan salju powder terbaik di dunia dan fasilitas ski-in ski-out.', addr: 'Niseko-cho, Abuta-gun, Hokkaido', imgSet: 6 },
-    // Korea Selatan
-    { title: 'Hotel Gangnam Luxury', dest: 16, kat: 'hotel',       desc: 'Hotel mewah di Gangnam Seoul, distrik paling glamor Korea dengan butik fashion dan restoran bintang.', addr: '123 Teheran-ro, Gangnam-gu, Seoul', imgSet: 1 },
-    { title: 'Kost Hongdae Artsy', dest: 17, kat: 'kost',          desc: 'Kost modern di Hongdae, pusat seni dan budaya anak muda Seoul dengan live music dan street art.', addr: '45 Hongik-ro, Mapo-gu, Seoul', imgSet: 2 },
-    { title: 'Resort Haeundae Busan', dest: 18, kat: 'resort',     desc: 'Resort tepi pantai Haeundae Busan dengan pemandangan laut Korea yang indah dan seafood segar.', addr: '264 Haeundaehaebyeon-ro, Haeundae-gu, Busan', imgSet: 3 },
-    { title: 'Villa Jeju City', dest: 19, kat: 'villa',            desc: 'Villa modern di Jeju City dengan pemandangan Hallasan, pantai vulkanik, dan kebun jeruk yang luas.', addr: '12 Nohyeong-dong, Jeju-si, Jeju', imgSet: 4 },
-    { title: 'Guest House Seogwipo', dest: 20, kat: 'guest house', desc: 'Guest house charming di Seogwipo Jeju dengan akses ke air terjun Cheonjiyeon dan Jusangjeolli Cliff.', addr: '88 Seogwipo-si, Jeju', imgSet: 5 },
+    { title: 'Ubud Tropical Villa', dest: 0, kat: 'villa', desc: 'Luxury villa nestled in Ubud tropical forest with an infinity pool and lush rice terrace views.', addr: 'Jl. Raya Ubud No. 12, Ubud, Bali', imgSet: 1 },
+    { title: 'Seminyak Beach Resort', dest: 1, kat: 'resort', desc: 'Beachfront resort in Seminyak offering direct ocean access, exclusive spa, and fine dining.', addr: 'Jl. Kayu Aya No. 88, Seminyak, Bali', imgSet: 2 },
+    { title: 'Bandung Heritage Hotel', dest: 2, kat: 'hotel', desc: 'Historic boutique hotel in central Bandung blending colonial architecture with modern comforts.', addr: 'Jl. Asia Afrika No. 45, Bandung, West Java', imgSet: 4 },
+    { title: 'Lembang Pine Cabin', dest: 3, kat: 'cabin', desc: 'Cozy highland cabin in Lembang with crisp mountain air, tea plantation views, and a warm fireplace.', addr: 'Jl. Raya Lembang No. 7, Lembang, West Java', imgSet: 4 },
+    { title: 'South Jakarta Skyline Suite', dest: 4, kat: 'apartement', desc: 'Modern city apartment in South Jakarta close to premier business districts and dining hubs.', addr: 'Jl. Sudirman No. 100, South Jakarta', imgSet: 5 },
+    { title: 'Malang Courtyard Guest House', dest: 5, kat: 'guest house', desc: 'Warm and welcoming guest house in Malang near scenic mountain attractions and local cafes.', addr: 'Jl. Ijen No. 23, Malang, East Java', imgSet: 6 },
+    { title: 'Sleman Royal Hotel', dest: 6, kat: 'hotel', desc: 'Four-star hotel in Sleman offering effortless access to Prambanan Temple and Yogyakarta heritage sites.', addr: 'Jl. Kaliurang KM 8, Sleman, Yogyakarta', imgSet: 7 },
+    { title: 'Lake Toba Horizon Lodge', dest: 7, kat: 'penginapan danau', desc: 'Lakeside sanctuary overlooking Lake Toba with panoramic views of the volcanic highlands.', addr: 'Jl. Danau Toba No. 5, Parapat, North Sumatra', imgSet: 8 },
+    { title: 'Lombok Gili Sanctuary', dest: 8, kat: 'villa', desc: 'Private island-style villa in Lombok with snorkeling access, turquoise bays, and white-sand beaches.', addr: 'Jl. Raya Senggigi No. 15, Lombok, West Nusa Tenggara', imgSet: 9 },
+    { title: 'Raja Ampat Overwater Resort', dest: 9, kat: 'resort', desc: 'Eco-luxury resort in Raja Ampat featuring overwater bungalows and world-class coral diving.', addr: 'Jl. Waisai No. 3, Raja Ampat, Papua', imgSet: 10 },
+    // Japan
+    { title: 'Shinjuku Horizon Hotel', dest: 10, kat: 'hotel', desc: 'Contemporary high-rise hotel in Shinjuku, Tokyo with skyline views and direct rail links.', addr: '2-1 Shinjuku, Shinjuku-ku, Tokyo', imgSet: 1 },
+    { title: 'Shibuya Crossing Loft', dest: 11, kat: 'apartement', desc: 'Stylish minimalist apartment steps away from the iconic Shibuya Scramble Crossing.', addr: '1-1 Dogenzaka, Shibuya-ku, Tokyo', imgSet: 2 },
+    { title: 'Kyoto Heritage Ryokan', dest: 12, kat: 'guest house', desc: 'Authentic Kyoto ryokan with tatami rooms, private onsen baths, and seasonal kaiseki breakfast.', addr: '12 Gion-machi, Higashiyama-ku, Kyoto', imgSet: 3 },
+    { title: 'Dotonbori Canal Hotel', dest: 13, kat: 'hotel', desc: 'Vibrant boutique stay in central Osaka near Dotonbori dining streets and nightlife.', addr: '1-7 Dotonbori, Chuo-ku, Osaka', imgSet: 4 },
+    { title: 'Sapporo Snow Timber Cabin', dest: 14, kat: 'cabin', desc: 'Warm timber cabin in Sapporo, Hokkaido ideal for winter ski trips and snow festivals.', addr: '5-1 Odori, Chuo-ku, Sapporo, Hokkaido', imgSet: 5 },
+    { title: 'Niseko Alpine Ski Resort', dest: 15, kat: 'resort', desc: 'Premium ski-in ski-out resort in Niseko famous for deep powder slopes and alpine hot springs.', addr: 'Niseko-cho, Abuta-gun, Hokkaido', imgSet: 6 },
+    // South Korea
+    { title: 'Gangnam Prestige Hotel', dest: 16, kat: 'hotel', desc: 'Upscale hotel in Gangnam, Seoul surrounded by designer boutiques and acclaimed restaurants.', addr: '123 Teheran-ro, Gangnam-gu, Seoul', imgSet: 1 },
+    { title: 'Hongdae Creative Studio', dest: 17, kat: 'kost', desc: 'Modern studio stay in Hongdae near indie galleries, cafes, and live music streets.', addr: '45 Hongik-ro, Mapo-gu, Seoul', imgSet: 2 },
+    { title: 'Haeundae Ocean Resort', dest: 18, kat: 'resort', desc: 'Seaside resort along Haeundae Beach in Busan with panoramic ocean views and spa lounges.', addr: '264 Haeundaehaebyeon-ro, Haeundae-gu, Busan', imgSet: 3 },
+    { title: 'Jeju Volcanic Villa', dest: 19, kat: 'villa', desc: 'Serene modern villa in Jeju City overlooking Hallasan Mountain and coastal lava cliffs.', addr: '12 Nohyeong-dong, Jeju-si, Jeju', imgSet: 4 },
+    { title: 'Seogwipo Waterfall House', dest: 20, kat: 'guest house', desc: 'Charming boutique guest house in Seogwipo close to Cheonjiyeon Falls and scenic coastal trails.', addr: '88 Seogwipo-si, Jeju', imgSet: 5 },
     // Thailand
-    { title: 'Hotel Bangkok Sukhumvit', dest: 21, kat: 'hotel',    desc: 'Hotel bintang lima di Sukhumvit Bangkok dengan rooftop bar, spa mewah, dan akses BTS Skytrain.', addr: '88 Sukhumvit Rd, Khlong Toei, Bangkok', imgSet: 1 },
-    { title: 'Resort Chiang Mai Alam', dest: 22, kat: 'resort',    desc: 'Resort alam di Chiang Mai dikelilingi hutan tropis, dekat kuil kuno Doi Suthep dan pasar malam.', addr: '15 Nimman Rd, Suthep, Chiang Mai', imgSet: 2 },
-    { title: 'Villa Patong Phuket', dest: 23, kat: 'villa',        desc: 'Villa private di Patong Phuket dengan kolam renang infinity, pemandangan Laut Andaman, dan butler service.', addr: '22 Patong Beach Rd, Kathu, Phuket', imgSet: 3 },
-    { title: 'Cabin Kata Beach Phuket', dest: 24, kat: 'cabin',    desc: 'Kabin tepi pantai Kata yang tenang, jauh dari keramaian dengan snorkeling dan sunset yang memukau.', addr: '5 Kata Rd, Karon, Phuket', imgSet: 4 },
+    { title: 'Sukhumvit Skyline Hotel', dest: 21, kat: 'hotel', desc: 'Five-star city hotel on Sukhumvit Road with rooftop lounge, luxury spa, and BTS Skytrain access.', addr: '88 Sukhumvit Rd, Khlong Toei, Bangkok', imgSet: 1 },
+    { title: 'Chiang Mai Rainforest Resort', dest: 22, kat: 'resort', desc: 'Tranquil jungle retreat in Chiang Mai near historic Doi Suthep temples and night bazaars.', addr: '15 Nimman Rd, Suthep, Chiang Mai', imgSet: 2 },
+    { title: 'Patong Cliff Villa', dest: 23, kat: 'villa', desc: 'Private pool villa in Patong, Phuket with sweeping Andaman Sea sunset views.', addr: '22 Patong Beach Rd, Kathu, Phuket', imgSet: 3 },
+    { title: 'Kata Sunset Beach Cabin', dest: 24, kat: 'cabin', desc: 'Peaceful coastal cabin at Kata Beach offering snorkeling access and golden sunset horizons.', addr: '5 Kata Rd, Karon, Phuket', imgSet: 4 },
   ];
 
-  const facilities = ['wifi', 'kolam renang', 'gym', 'restoran', 'parkir gratis', 'ac', 'breakfast', 'laundry', 'rooftop', 'coworking space'];
+  const facilities = ['wifi', 'swimming pool', 'gym', 'restaurant', 'free parking', 'ac', 'breakfast', 'laundry', 'rooftop', 'coworking space'];
 
-  console.log('Seeding Penginapan...');
+  console.log('Seeding Stays...');
   const penginapanList: { id: string; kategoriDestinasiId: string }[] = [];
 
   for (let i = 0; i < penginapanData.length; i++) {
@@ -185,14 +185,14 @@ async function main() {
         address: pd.addr,
         description: pd.desc,
         umurPenginapan: 3 + (i % 8),
-        rules: `1. Check-in pukul 14:00, Check-out pukul 12:00\n2. Dilarang merokok di dalam ruangan\n3. Tidak diperkenankan membawa hewan peliharaan\n4. Harap menjaga ketenangan setelah pukul 22:00`,
-        faq: `Q: Apakah tersedia sarapan?\nA: Ya, sarapan gratis tersedia setiap hari.\nQ: Apakah ada layanan antar-jemput bandara?\nA: Ya, tersedia dengan biaya tambahan.\nQ: Apakah Wi-Fi tersedia?\nA: Ya, Wi-Fi gratis berkecepatan tinggi.`,
+        rules: `1. Check-in at 2:00 PM, Check-out at 12:00 PM\n2. No smoking inside rooms\n3. Pets are not permitted\n4. Please observe quiet hours after 10:00 PM`,
+        faq: `Q: Is breakfast included?\nA: Yes, complimentary daily breakfast is available.\nQ: Do you offer airport transfers?\nA: Yes, airport shuttle service is available for an extra fee.\nQ: Is Wi-Fi available?\nA: Yes, complimentary high-speed Wi-Fi is included.`,
         image: images,
         ratingRataRata: parseFloat((3.8 + (i % 12) * 0.1).toFixed(1)),
       },
     });
 
-    // Kamar 1: Standard
+    // Room 1: Standard
     await prisma.kategoriKamar.create({
       data: {
         penginapanId: p.id,
@@ -205,7 +205,7 @@ async function main() {
       },
     });
 
-    // Fasilitas (3 per penginapan, rotasi)
+    // Facilities (3 per stay, rotated)
     for (let j = 0; j < 3; j++) {
       await prisma.kategoriFasilitas.create({
         data: { penginapanId: p.id, nama: facilities[(i + j) % facilities.length] },
@@ -215,18 +215,18 @@ async function main() {
     penginapanList.push(p);
   }
 
-  // ─── 6. Kupon Global (3, dibuat oleh superadmin) ─────────────────────────────
-  console.log('Seeding Kupon Global...');
+  // ─── 6. Global Coupons (3, created by superadmin) ────────────────────────────
+  console.log('Seeding Global Coupons...');
   const globalCoupons = [
-    { code: 'HEMAT10', discountPercent: 10 },
-    { code: 'HEMAT20', discountPercent: 20 },
-    { code: 'HEMAT30', discountPercent: 30 },
+    { code: 'SAVE10', discountPercent: 10 },
+    { code: 'SAVE20', discountPercent: 20 },
+    { code: 'SAVE30', discountPercent: 30 },
   ];
 
   for (const gc of globalCoupons) {
     await prisma.cupon.create({
       data: {
-        penginapanId: null, // global — berlaku untuk semua penginapan
+        penginapanId: null, // global — valid for all stays
         code: gc.code,
         discountPercent: gc.discountPercent,
         expiredAt: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000),
@@ -234,9 +234,8 @@ async function main() {
     });
   }
 
-  // ─── 6b. Kupon Admin (6, masing-masing terikat 1 penginapan unik) ─────────────
-  console.log('Seeding Kupon Admin...');
-  // Pilih 6 penginapan acak (index 2,5,8,11,16,21) — semua berbeda
+  // ─── 6b. Admin Coupons (6, each bound to 1 unique stay) ─────────────────────
+  console.log('Seeding Admin Coupons...');
   const adminCouponTargets = [
     { idx: 2,  code: 'BANDUNG15', discountPercent: 15 },
     { idx: 5,  code: 'MALANG20',  discountPercent: 20 },
@@ -257,9 +256,9 @@ async function main() {
     });
   }
 
-  // ─── 7. Transaksi (trending Bali/Ubud) ───────────────────────────────────────
-  console.log('Seeding Transaksi...');
-  const targetPenginapan = penginapanList[0]; // Villa Ubud Tropis
+  // ─── 7. Bookings (trending Ubud/Bali) ────────────────────────────────────────
+  console.log('Seeding Bookings...');
+  const targetPenginapan = penginapanList[0]; // Ubud Tropical Villa
   const targetKamar = await prisma.kategoriKamar.findFirst({
     where: { penginapanId: targetPenginapan.id },
   });
@@ -279,12 +278,12 @@ async function main() {
     });
   }
 
-  console.log(`✅ Seed selesai!`);
-  console.log(`   - 3 users: superadmin / admin / user (saldo awal Rp 4.000.000)`);
-  console.log(`   - ${penginapanList.length} penginapan di 25 daerah berbeda`);
-  console.log(`   - 3 kupon global: HEMAT10, HEMAT20, HEMAT30`);
-  console.log(`   - 6 kupon admin (1 per penginapan): BANDUNG15, MALANG20, LOMBOK10, SHIBUYA25, GANGNAM20, BANGKOK15`);
-  console.log(`   - 8 transaksi trending di Ubud, Bali`);
+  console.log(`Seed completed!`);
+  console.log(`   - 3 users: superadmin / admin / user (initial balance Rp 4,000,000)`);
+  console.log(`   - ${penginapanList.length} stays across 25 areas`);
+  console.log(`   - 3 global coupons: SAVE10, SAVE20, SAVE30`);
+  console.log(`   - 6 admin coupons: BANDUNG15, MALANG20, LOMBOK10, SHIBUYA25, GANGNAM20, BANGKOK15`);
+  console.log(`   - 8 trending bookings in Ubud, Bali`);
 }
 
 main()

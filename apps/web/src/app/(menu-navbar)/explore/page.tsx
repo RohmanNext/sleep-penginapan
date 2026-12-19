@@ -19,6 +19,7 @@ import {
   FaArrowRight,
 } from 'react-icons/fa';
 import NeoPagination from '@/components/byMe/NeoPagination';
+import type { ApiProperty } from '@/types/api.types';
 
 const exchangeRates: Record<Currency, number> = {
   IDR: 1,
@@ -82,7 +83,7 @@ const ExploreContent: React.FC = () => {
       value / (currency === 'IDR' ? 1 : exchangeRates[currency]);
     if (currency === 'IDR') {
       if (converted >= 1000000)
-        return `Rp ${(converted / 1000000).toFixed(1).replace('.', ',')} Juta`;
+        return `Rp ${(converted / 1000000).toFixed(1)}M`;
       return `Rp ${converted.toLocaleString('id-ID')}`;
     }
     return `${currencySymbols[currency]} ${converted.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
@@ -115,13 +116,14 @@ const ExploreContent: React.FC = () => {
   useEffect(() => {
     const fetchAllItems = async () => {
       try {
-        const { data } = await api.get('/penginapan');
-        const mapped: Item[] = (data.penginapan || data || []).map(
-          (p: any) => ({
+        const { data } = await api.get<ApiProperty[] | { penginapan?: ApiProperty[] }>('/penginapan');
+        const list = Array.isArray(data) ? data : data.penginapan || [];
+        const mapped: Item[] = list.map(
+          (p) => ({
             id: p.id,
             title: p.title,
             description: p.description || '',
-            facilities: (p.kategoriFasilitas || []).map((f: any) => f.nama),
+            facilities: (p.kategoriFasilitas || []).map((f) => f.nama),
             category: p.kategoriPenginapan?.nama || '',
             price: p.kategoriKamar?.[0] ? Number(p.kategoriKamar[0].harga) : 0,
             isPromo: (p.cupons || []).length > 0,
@@ -143,19 +145,13 @@ const ExploreContent: React.FC = () => {
             kecamatan: p.kategoriDestinasi?.daerah
               ? [p.kategoriDestinasi.daerah]
               : [],
-            bedConfigs: (p.kategoriKamar || []).map((k: any) => ({
-              count: k.maxKasur,
-              type: '',
-              capacityAdults: k.maxAdult,
-              capacityChildren: k.maxChild,
-              capacity: (k.maxAdult || 0) + (k.maxChild || 0),
-              price: Number(k.harga) || 0,
-              hargaPerChild: Number(k.hargaPerChild) || 0,
-              rooms: k.maxKamar || 1,
+            bedConfigs: (p.kategoriKamar || []).map((k) => ({
               maxKasur: k.maxKasur,
               maxAdult: k.maxAdult,
               maxChild: k.maxChild,
               maxKamar: k.maxKamar || 1,
+              harga: Number(k.harga) || 0,
+              hargaPerChild: Number(k.hargaPerChild) || 0,
             })),
           }),
         );
@@ -257,10 +253,10 @@ const ExploreContent: React.FC = () => {
           <div className="rounded-2xl border-[3px] border-black bg-white p-5 shadow-[6px_6px_0px_0px_black]">
             <div className="mb-4 flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-black tracking-tight uppercase">
+                <h3 className="text-sm font-semibold tracking-tight uppercase">
                   Price Range
                 </h3>
-                <p className="text-[9px] font-bold text-stone-500 uppercase">
+                <p className="text-[9px] font-semibold text-stone-500 uppercase">
                   Per room, per night
                 </p>
               </div>
@@ -270,7 +266,7 @@ const ExploreContent: React.FC = () => {
                   setMaxPrice(16000000);
                   setCurrentPage(1);
                 }}
-                className="text-[10px] cursor-pointer font-black text-blue-600 uppercase hover:underline"
+                className="text-[10px] cursor-pointer font-semibold text-blue-600 uppercase hover:underline"
               >
                 Reset
               </button>
@@ -290,11 +286,11 @@ const ExploreContent: React.FC = () => {
               />
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-[8px] font-black uppercase opacity-60">
+                  <label className="mb-1 block text-[8px] font-semibold uppercase opacity-60">
                     Min Price
                   </label>
                   <div className="flex items-center gap-1 rounded-xl border-2 border-black bg-stone-50 px-2.5 py-1.5">
-                    <span className="text-[10px] font-black opacity-50">
+                    <span className="text-[10px] font-semibold opacity-50">
                       Rp
                     </span>
                     <input
@@ -304,16 +300,16 @@ const ExploreContent: React.FC = () => {
                         setMinPrice(Number(e.target.value));
                         setCurrentPage(1);
                       }}
-                      className="w-full border-none bg-transparent p-0 text-xs font-black outline-none"
+                      className="w-full border-none bg-transparent p-0 text-xs font-semibold outline-none"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="mb-1 block text-[8px] font-black uppercase opacity-60">
+                  <label className="mb-1 block text-[8px] font-semibold uppercase opacity-60">
                     Max Price
                   </label>
                   <div className="flex items-center gap-1 rounded-xl border-2 border-black bg-stone-50 px-2.5 py-1.5">
-                    <span className="text-[10px] font-black opacity-50">
+                    <span className="text-[10px] font-semibold opacity-50">
                       Rp
                     </span>
                     <input
@@ -323,7 +319,7 @@ const ExploreContent: React.FC = () => {
                         setMaxPrice(Number(e.target.value));
                         setCurrentPage(1);
                       }}
-                      className="w-full border-none bg-transparent p-0 text-xs font-black outline-none"
+                      className="w-full border-none bg-transparent p-0 text-xs font-semibold outline-none"
                     />
                   </div>
                 </div>
@@ -331,7 +327,7 @@ const ExploreContent: React.FC = () => {
             </div>
           </div>
 
-          {/* Tempat Tinggal */}
+          {/* Property Type */}
           <div className="rounded-2xl border-[3px] border-black bg-white p-5 shadow-[6px_6px_0px_0px_black]">
             <div
               onClick={() =>
@@ -342,8 +338,8 @@ const ExploreContent: React.FC = () => {
               }
               className="group flex cursor-pointer items-center justify-between"
             >
-              <h3 className="text-sm font-black tracking-tight uppercase transition-colors group-hover:text-blue-600">
-                Tempat tinggal
+              <h3 className="text-sm font-semibold tracking-tight uppercase transition-colors group-hover:text-blue-600">
+                Property Type
               </h3>
               <span className="rounded-full bg-blue-50 p-0.5 text-lg text-blue-600">
                 {expandedSections.neighborhoods ? (
@@ -356,8 +352,8 @@ const ExploreContent: React.FC = () => {
             {expandedSections.neighborhoods && (
               <div className="space-y-3 pt-5">
                 {uniqueCategories.length === 0 ? (
-                  <p className="text-[9px] font-bold text-stone-400 uppercase">
-                    Belum ada data kategori
+                  <p className="text-[9px] font-semibold text-stone-400 uppercase">
+                    No category data yet
                   </p>
                 ) : (
                   uniqueCategories.map((catName) => {
@@ -385,11 +381,11 @@ const ExploreContent: React.FC = () => {
                         />
                         <div className="flex items-center gap-1.5">
                           <span
-                            className={`text-[10px] font-bold uppercase tracking-tight transition-colors ${isChecked ? 'text-black font-black' : 'opacity-80 group-hover:opacity-100'}`}
+                            className={`text-[10px] font-semibold uppercase tracking-tight transition-colors ${isChecked ? 'text-black font-semibold' : 'opacity-80 group-hover:opacity-100'}`}
                           >
                             {catName}
                           </span>
-                          <span className="text-[9px] font-bold text-stone-400">
+                          <span className="text-[9px] font-semibold text-stone-400">
                             ({count})
                           </span>
                         </div>
@@ -409,7 +405,7 @@ const ExploreContent: React.FC = () => {
               }
               className="group flex cursor-pointer items-center justify-between"
             >
-              <h3 className="text-sm font-black tracking-tight uppercase transition-colors group-hover:text-blue-600">
+              <h3 className="text-sm font-semibold tracking-tight uppercase transition-colors group-hover:text-blue-600">
                 Rating
               </h3>
               <span className="rounded-full bg-blue-50 p-0.5 text-lg text-blue-600">
@@ -419,10 +415,10 @@ const ExploreContent: React.FC = () => {
             {expandedSections.rating && (
               <div className="space-y-3 pt-5">
                 {[
-                  { label: '⭐ 5 Bintang', value: 5 },
-                  { label: '⭐ 4 Ke atas', value: 4 },
-                  { label: '⭐ 3 Ke atas', value: 3 },
-                  { label: '⭐ 2 Ke atas', value: 2 },
+                  { label: '⭐ 5 Stars', value: 5 },
+                  { label: '⭐ 4 & Above', value: 4 },
+                  { label: '⭐ 3 & Above', value: 3 },
+                  { label: '⭐ 2 & Above', value: 2 },
                 ].map((opt) => {
                   const isChecked = minRating === opt.value;
                   return (
@@ -440,7 +436,7 @@ const ExploreContent: React.FC = () => {
                         className="h-5 w-5 cursor-pointer shrink-0 rounded-md border-2 border-black accent-[#ffcc00]"
                       />
                       <span
-                        className={`text-[10px] font-bold uppercase tracking-tight transition-colors ${isChecked ? 'text-black font-black' : 'opacity-80 group-hover:opacity-100'}`}
+                        className={`text-[10px] font-semibold uppercase tracking-tight transition-colors ${isChecked ? 'text-black font-semibold' : 'opacity-80 group-hover:opacity-100'}`}
                       >
                         {opt.label}
                       </span>
@@ -451,7 +447,7 @@ const ExploreContent: React.FC = () => {
             )}
           </div>
 
-          {/* Fasilitas */}
+          {/* Facilities */}
           <div className="rounded-2xl border-[3px] border-black bg-white p-5 shadow-[6px_6px_0px_0px_black]">
             <div
               onClick={() =>
@@ -462,8 +458,8 @@ const ExploreContent: React.FC = () => {
               }
               className="group flex cursor-pointer items-center justify-between"
             >
-              <h3 className="text-sm font-black tracking-tight uppercase transition-colors group-hover:text-blue-600">
-                Fasilitas
+              <h3 className="text-sm font-semibold tracking-tight uppercase transition-colors group-hover:text-blue-600">
+                Facilities
               </h3>
               <span className="rounded-full bg-blue-50 p-0.5 text-lg text-blue-600">
                 {expandedSections.facilities ? (
@@ -476,8 +472,8 @@ const ExploreContent: React.FC = () => {
             {expandedSections.facilities && (
               <div className="space-y-3 pt-5">
                 {uniqueFacilities.length === 0 ? (
-                  <p className="text-[9px] font-bold text-stone-400 uppercase">
-                    Belum ada data fasilitas
+                  <p className="text-[9px] font-semibold text-stone-400 uppercase">
+                    No facility data yet
                   </p>
                 ) : (
                   uniqueFacilities.map((facName) => {
@@ -504,11 +500,11 @@ const ExploreContent: React.FC = () => {
                           className="h-5 w-5 cursor-pointer shrink-0 rounded-md border-2 border-black accent-[#ffcc00]"
                         />
                         <span
-                          className={`text-[10px] font-bold uppercase tracking-tight transition-colors ${isChecked ? 'text-black font-black' : 'opacity-80 group-hover:opacity-100'}`}
+                          className={`text-[10px] font-semibold uppercase tracking-tight transition-colors ${isChecked ? 'text-black font-semibold' : 'opacity-80 group-hover:opacity-100'}`}
                         >
                           {facName}
                         </span>
-                        <span className="text-[9px] font-bold text-stone-400">
+                        <span className="text-[9px] font-semibold text-stone-400">
                           ({count})
                         </span>
                       </label>
@@ -526,7 +522,7 @@ const ExploreContent: React.FC = () => {
             {/* Sort & View */}
             <div className="mb-8 flex flex-col items-start justify-between gap-4 rounded-2xl border-[3px] border-black bg-white p-4 shadow-[6px_6px_0px_0px_black] md:flex-row md:items-center">
               <div className="flex items-center gap-3">
-                <span className="text-[10px] font-black uppercase opacity-40 whitespace-nowrap">
+                <span className="text-[10px] font-semibold uppercase opacity-40 whitespace-nowrap">
                   Sort by:
                 </span>
                 <div className="relative">
@@ -536,10 +532,10 @@ const ExploreContent: React.FC = () => {
                       setSortBy(e.target.value);
                       setCurrentPage(1);
                     }}
-                    className="cursor-pointer rounded-full border-2 border-black bg-blue-50 pl-4 pr-8 py-1.5 text-[10px] font-black text-blue-700 uppercase outline-none min-w-35 appearance-none"
+                    className="cursor-pointer rounded-full border-2 border-black bg-blue-50 pl-4 pr-8 py-1.5 text-[10px] font-semibold text-blue-700 uppercase outline-none min-w-35 appearance-none"
                   >
-                    <option value="rating-desc">Rating Tertinggi</option>
-                    <option value="rating-asc">Rating Terendah</option>
+                    <option value="rating-desc">Highest Rating</option>
+                    <option value="rating-asc">Lowest Rating</option>
                   </select>
                   <FaChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-blue-700 pointer-events-none" />
                 </div>
@@ -566,17 +562,17 @@ const ExploreContent: React.FC = () => {
             {items.length === 0 ? (
               <div className="flex flex-col items-center justify-center rounded-2xl border-[3px] border-black bg-white py-20 text-center shadow-[6px_6px_0px_0px_black]">
                 <FaSearch className="mb-3 text-5xl text-stone-400" />
-                <h3 className="mb-1 text-xl font-black uppercase">Not Found</h3>
-                <p className="text-[10px] font-bold uppercase opacity-60">
+                <h3 className="mb-1 text-xl font-semibold uppercase">Not Found</h3>
+                <p className="text-[10px] font-semibold uppercase opacity-60">
                   {filterNegara
-                    ? `Tidak ada penginapan di ${filterNegara}.`
+                    ? `No stays found in ${filterNegara}.`
                     : filterProvinsi
-                      ? `Tidak ada penginapan di ${filterProvinsi}.`
+                      ? `No stays found in ${filterProvinsi}.`
                       : filterDaerah
-                        ? `Tidak ada penginapan di ${filterDaerah}.`
+                        ? `No stays found in ${filterDaerah}.`
                         : debouncedSearch
-                          ? `Tidak ada hasil untuk "${debouncedSearch}".`
-                          : 'Coba ubah filter atau kata kunci pencarian.'}
+                          ? `No results for "${debouncedSearch}".`
+                          : 'Try adjusting your filters or search keywords.'}
                 </p>
               </div>
             ) : (
@@ -597,7 +593,7 @@ const ExploreContent: React.FC = () => {
                       className={`bg-white border-[3px] border-black shadow-[6px_6px_0px_0px_black] transition-all hover:-translate-x-1 hover:-translate-y-1 hover:shadow-[12px_12px_0px_0px_black] rounded-2xl overflow-hidden flex ${viewType === 'list' ? 'flex-col md:flex-row md:h-47.5' : 'flex-col h-full'}`}
                     >
                       <div
-                        className={`${viewType === 'list' ? 'w-full md:w-64 h-52 md:h-full shrink-0' : 'h-44'} relative border-black ${viewType === 'list' ? 'md:border-r-[3px] border-b-[3px] md:border-b-0' : 'border-b-[3px]'}`}
+                        className={`${viewType ==='list' ?'w-full md:w-64 h-52 md:h-full shrink-0' :'h-44'} relative border-black ${viewType ==='list' ?'md:border-r-[3px]] md:' :']'}`}
                       >
                         <Image
                           src={item.image || '/images/placeholder.svg'}
@@ -608,20 +604,20 @@ const ExploreContent: React.FC = () => {
                           className="transition-transform duration-500 group-hover:scale-105"
                         />
                         {item.isPromo && (
-                          <div className="absolute top-4 left-4 rounded-full bg-red-600 px-3 py-1 text-[10px] font-black text-white uppercase shadow-[2px_2px_0px_0px_black]">
+                          <div className="absolute top-4 left-4 rounded-full bg-red-600 px-3 py-1 text-[10px] font-semibold text-white uppercase shadow-[2px_2px_0px_0px_black]">
                             PROMO
                           </div>
                         )}
                       </div>
                       <div className="flex flex-1 flex-col p-4">
                         <div className="mb-1 flex items-start justify-between">
-                          <h3 className="font-[Space_Grotesk] text-base leading-tight font-black uppercase transition-colors group-hover:text-blue-600">
+                          <h3 className="font-[Space_Grotesk] text-base leading-tight font-semibold uppercase transition-colors group-hover:text-blue-600">
                             {item.title}
                           </h3>
                           {item.rating > 0 && (item.reviewCount ?? 0) > 0 && (
                             <div className="flex items-center gap-1 rounded-lg border border-blue-100 bg-blue-50 px-2 py-1 shrink-0">
                               <FaStar className="fill-current text-sm text-blue-600" />
-                              <span className="text-xs font-black text-blue-700">
+                              <span className="text-xs font-semibold text-blue-700">
                                 {item.rating.toFixed(1)}
                               </span>
                             </div>
@@ -629,7 +625,7 @@ const ExploreContent: React.FC = () => {
                         </div>
                         <div className="mb-2 flex items-center gap-1.5 text-stone-500">
                           <FaMapMarkerAlt className="text-sm" />
-                          <p className="text-[10px] font-bold tracking-tight uppercase">
+                          <p className="text-[10px] font-semibold tracking-tight uppercase">
                             {item.location}
                           </p>
                         </div>
@@ -637,23 +633,23 @@ const ExploreContent: React.FC = () => {
                           {(item.facilities || []).slice(0, 3).map((f, i) => (
                             <span
                               key={i}
-                              className="rounded-md border border-black/5 bg-stone-100 px-2 py-0.5 text-[8px] font-bold text-stone-600 uppercase"
+                              className="rounded-md border border-black/5 bg-stone-100 px-2 py-0.5 text-[8px] font-semibold text-stone-600 uppercase"
                             >
                               {f}
                             </span>
                           ))}
                           {item.category && (
-                            <span className="rounded-md border border-blue-100 bg-blue-50 px-2 py-0.5 text-[8px] font-bold text-blue-600 uppercase">
+                            <span className="rounded-md border border-blue-100 bg-blue-50 px-2 py-0.5 text-[8px] font-semibold text-blue-600 uppercase">
                               {item.category}
                             </span>
                           )}
                         </div>
-                        <div className="mt-auto flex items-end justify-between border-t-2 border-black/5 pt-2">
+                        <div className="mt-auto flex items-end justify-between border-black/5 pt-2">
                           <div>
-                            <p className="text-[10px] font-black uppercase opacity-40">
+                            <p className="text-[10px] font-semibold uppercase opacity-40">
                               Starts from
                             </p>
-                            <p className="font-[Space_Grotesk] text-2xl font-black text-red-600">
+                            <p className="font-[Space_Grotesk] text-2xl font-semibold text-red-600">
                               {formatPrice(item.price)}
                             </p>
                           </div>

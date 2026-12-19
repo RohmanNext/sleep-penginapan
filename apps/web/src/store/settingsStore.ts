@@ -19,7 +19,7 @@ interface SettingsState {
 export const useSettingsStore = create<SettingsState>()(
   persist(
     (set) => ({
-      language: 'ID',
+      language: 'EN',
       currency: 'IDR',
       theme: 'light',
       country: 'Indonesia',

@@ -1,12 +1,12 @@
-"use client";
+'use client';
 
-import { useAuthStore } from "@/store/authStore";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { useAuthStore } from '@/store/authStore';
+import { useRouter } from 'next/navigation';
+import React, { ComponentType, useEffect, useState } from 'react';
+import { toast } from 'sonner';
 
-export function WithUser(Component: any) {
-  return function UserComponent(props: any) {
+export function WithUser<P extends object>(Component: ComponentType<P>) {
+  return function UserComponent(props: P) {
     const { user } = useAuthStore();
     const router = useRouter();
     const [isMounted, setIsMounted] = useState(false);
@@ -14,15 +14,24 @@ export function WithUser(Component: any) {
     useEffect(() => {
       setIsMounted(true);
       if (!user) {
-        toast.error("Masuk Terlebih Dahulu", { description: "Silakan login untuk mengakses halaman ini." });
-        router.push("/");
-      } else if (user.role === "admin" || user.role === "superadmin") {
-        toast.error("Akses Ditolak", { description: "Admin tidak dapat melakukan pembelian penginapan." });
+        toast.error('Sign In Required', {
+          description: 'Please sign in to access this page.',
+        });
+        router.push('/');
+      } else if (user.role === 'admin' || user.role === 'superadmin') {
+        toast.error('Access Denied', {
+          description: 'Admin accounts cannot create property bookings.',
+        });
         router.back();
       }
     }, [user, router]);
 
-    if (!isMounted || !user || user.role === "admin" || user.role === "superadmin") {
+    if (
+      !isMounted ||
+      !user ||
+      user.role === 'admin' ||
+      user.role === 'superadmin'
+    ) {
       return null;
     }
 

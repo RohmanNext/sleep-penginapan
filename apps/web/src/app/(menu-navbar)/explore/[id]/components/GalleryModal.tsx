@@ -8,24 +8,24 @@ interface GalleryModalProps {
   item: Content;
   onClose: () => void;
   onBook: () => void;
-  isAdminOrSuperAdmin: boolean;
+  isStaffUser: boolean;
 }
 
 export const GalleryModal: React.FC<GalleryModalProps> = ({
   item,
   onClose,
   onBook,
-  isAdminOrSuperAdmin,
+  isStaffUser,
 }) => {
   return (
     <div className="fixed inset-0 z-100 bg-black/90 backdrop-blur-xl flex flex-col animate-in fade-in duration-300">
-      <header className="bg-white border-b-4 border-black p-4 flex justify-between items-center shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
-        <h2 className="text-sm md:text-lg font-black uppercase tracking-tight">{item.title}</h2>
+      <header className="bg-white border-black p-4 flex justify-between items-center shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
+        <h2 className="text-sm md:text-lg font-semibold uppercase tracking-tight">{item.title}</h2>
         <div className="flex items-center gap-4">
-          {!isAdminOrSuperAdmin && (
+          {!isStaffUser && (
             <button
               onClick={() => { onClose(); onBook(); }}
-              className="cursor-pointer bg-[#ffcc00] border-[2.5px] border-black px-6 py-2 rounded-lg font-black uppercase text-[10px] shadow-[4px_4px_0px_0px_black] active:translate-x-1 active:translate-y-1 active:shadow-none"
+              className="cursor-pointer bg-[#ffcc00] border-[2.5px] border-black px-6 py-2 rounded-lg font-semibold uppercase text-[10px] shadow-[4px_4px_0px_0px_black] active:translate-x-1 active:translate-y-1 active:shadow-none"
             >
               Book Now
             </button>
@@ -34,7 +34,7 @@ export const GalleryModal: React.FC<GalleryModalProps> = ({
             onClick={onClose}
             className="cursor-pointer w-10 h-10 flex items-center justify-center bg-white border-[2.5px] border-black rounded-lg hover:bg-stone-50 transition-colors"
           >
-            <FaTimes className="font-black" />
+            <FaTimes className="font-semibold" />
           </button>
         </div>
       </header>

@@ -21,7 +21,7 @@ const Footer: React.FC = () => {
           <div className="flex flex-col">
             <Link
               href="/"
-              className="text-4xl font-black text-black uppercase tracking-tighter font-['Space_Grotesk'] mb-2"
+              className="text-4xl font-semibold text-black uppercase tracking-tighter font-['Space_Grotesk'] mb-2"
             >
               Sleep.
             </Link>
@@ -46,23 +46,23 @@ const Footer: React.FC = () => {
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-8 font-['Space_Grotesk']">
             
             <div className="space-y-3">
-              <h4 className="text-xs font-black uppercase tracking-widest text-black">
+              <h4 className="text-xs font-semibold uppercase tracking-widest text-black">
                 Platform
               </h4>
 
-              <ul className="space-y-2 text-xs uppercase font-black text-stone-600">
+              <ul className="space-y-2 text-xs uppercase font-semibold text-stone-600">
                 <li>
                   <Link
                     href="/explore?type=penginapan"
                     className="hover:text-black transition-colors"
                   >
-                    Penginapan
+                    Stays
                   </Link>
                 </li>
 
                 <li>
                   <Link
-                    href="/promo"
+                    href="/cupon"
                     className="hover:text-black transition-colors"
                   >
                     Promo
@@ -81,11 +81,11 @@ const Footer: React.FC = () => {
             </div>
 
             <div className="space-y-3">
-              <h4 className="text-xs font-black uppercase tracking-widest text-black">
+              <h4 className="text-xs font-semibold uppercase tracking-widest text-black">
                 Company
               </h4>
 
-              <ul className="space-y-2 text-xs uppercase font-black text-stone-600">
+              <ul className="space-y-2 text-xs uppercase font-semibold text-stone-600">
                 <li>
                   <a href="#" className="hover:text-black transition-colors">
                     About
@@ -107,11 +107,11 @@ const Footer: React.FC = () => {
             </div>
 
             <div className="space-y-3">
-              <h4 className="text-xs font-black uppercase tracking-widest text-black">
+              <h4 className="text-xs font-semibold uppercase tracking-widest text-black">
                 Legal
               </h4>
 
-              <ul className="space-y-2 text-xs uppercase font-black text-stone-600">
+              <ul className="space-y-2 text-xs uppercase font-semibold text-stone-600">
                 <li>
                   <a href="#" className="hover:text-black transition-colors">
                     Privacy
@@ -131,7 +131,7 @@ const Footer: React.FC = () => {
         {/* BOTTOM */}
         <div className="mt-8 pt-4 border-t-2 border-black/5 flex flex-col md:flex-row justify-between items-center gap-4">
           
-          <p className="text-[10px] uppercase font-black tracking-[0.3em] text-stone-600 font-['Space_Grotesk'] text-center md:text-left">
+          <p className="text-[10px] uppercase font-semibold tracking-[0.3em] text-stone-600 font-['Space_Grotesk'] text-center md:text-left">
             BAUHAUS SELLEPY © 2026. FORM FOLLOWS FUNCTION.
           </p>
 

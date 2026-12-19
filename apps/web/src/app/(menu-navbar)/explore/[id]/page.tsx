@@ -21,6 +21,7 @@ import { DateRange } from 'react-day-picker';
 import { getCookie } from '@/lib/cookies';
 
 import type { Content } from './type';
+import type { ApiBooking, ApiProperty, ApiReview, ApiUser } from '@/types/api.types';
 
 import { GalleryModal } from './components/GalleryModal';
 import { ImageCarousel } from './components/ImageCarousel';
@@ -57,7 +58,7 @@ const DetailPage: React.FC = () => {
   const [displayMonth, setDisplayMonth] = useState<Date>(new Date());
 
   // REVIEWS
-  const [reviewsList, setReviewsList] = useState<any[]>([]);
+  const [reviewsList, setReviewsList] = useState<ApiReview[]>([]);
   const [userHasBooked, setUserHasBooked] = useState(false);
 
   // MOUNT
@@ -69,15 +70,27 @@ const DetailPage: React.FC = () => {
   useEffect(() => {
     if (!mounted) return;
 
-    if (user && id) {
-      const savedList = JSON.parse(
-        localStorage.getItem(`saved_hotels_${user.id}`) || '[]',
-      );
+    const loadSavedStatus = async () => {
+      if (user && id) {
+        try {
+          const { data } = await api.get<ApiUser>(`/users/${user.id}`);
+          if (data.savedPenginapan) {
+            setIsSaved(data.savedPenginapan.some((s) => s.id === id));
+            return;
+          }
+        } catch {
+          // Fallback to localStorage if API fetch fails
+        }
+        const savedList: Array<{ id: string }> = JSON.parse(
+          localStorage.getItem(`saved_hotels_${user.id}`) || '[]',
+        );
+        setIsSaved(savedList.some((s) => s.id === id));
+      } else {
+        setIsSaved(false);
+      }
+    };
 
-      setIsSaved(savedList.some((s: any) => s.id === id));
-    } else {
-      setIsSaved(false);
-    }
+    void loadSavedStatus();
   }, [mounted, user, id]);
 
   // RESTORE COOKIE
@@ -121,7 +134,7 @@ const DetailPage: React.FC = () => {
       setIsLoading(true);
 
       try {
-        const { data: p } = await api.get(`/penginapan/${id}`);
+        const { data: p } = await api.get<ApiProperty>(`/penginapan/${id}`);
 
         if (!p) {
           setItem(null);
@@ -141,7 +154,7 @@ const DetailPage: React.FC = () => {
           rules: p.rules || '',
           faq: p.faq || '',
           fasilitas: (p.kategoriFasilitas || [])
-            .map((f: any) => f.nama)
+            .map((f) => f.nama)
             .join(', '),
           image: p.image?.[0] || '/images/indonesia_1_1.jpg',
           gallery: p.image || [],
@@ -157,7 +170,7 @@ const DetailPage: React.FC = () => {
           maxRooms: p.kategoriKamar?.[0]?.maxKamar || 1,
           maxNights: 0,
           closedDates: [],
-          bedConfigs: (p.kategoriKamar || []).map((k: any) => ({
+          bedConfigs: (p.kategoriKamar || []).map((k) => ({
             maxKasur: k.maxKasur || 1,
             maxAdult: k.maxAdult || 2,
             maxChild: k.maxChild || 0,
@@ -178,7 +191,7 @@ const DetailPage: React.FC = () => {
 
         // REVIEWS
         try {
-          const { data: revData } = await api.get(`/reviews/penginapan/${id}`);
+          const { data: revData } = await api.get<ApiReview[]>(`/reviews/penginapan/${id}`);
 
           setReviewsList(revData || []);
         } catch {}
@@ -186,17 +199,17 @@ const DetailPage: React.FC = () => {
         // BOOKING STATUS
         if (user?.id) {
           try {
-            const { data: txData } = await api.get(
+            const { data: txData } = await api.get<ApiBooking[]>(
               `/transaksi-penginapan/user/${user.id}`,
             );
 
-            setUserHasBooked(txData.some((tx: any) => tx.penginapanId === id));
+            setUserHasBooked(txData.some((tx) => tx.penginapanId === id));
           } catch {}
         }
       } catch (err) {
         console.error('Fetch Error:', err);
 
-        toast.error('Gagal memuat detail. Coba lagi.');
+        toast.error('Failed to load property details. Please try again.');
 
         setItem(null);
       } finally {
@@ -207,13 +220,13 @@ const DetailPage: React.FC = () => {
     fetchItem();
   }, [id, user]);
 
-  const isAdminOrSuperAdmin =
+  const isStaffUser =
     user?.role === 'admin' || user?.role === 'superadmin';
 
   // SAVE
-  const handleToggleSave = () => {
+  const handleToggleSave = async () => {
     if (!user) {
-      toast.error('Silakan login untuk menyimpan.');
+      toast.error('Please sign in to save this stay.');
 
       setAuthModal(true, 'login', `/explore/${id}`);
 
@@ -221,23 +234,30 @@ const DetailPage: React.FC = () => {
     }
 
     const key = `saved_hotels_${user.id}`;
-
-    const savedList = JSON.parse(localStorage.getItem(key) || '[]');
+    const savedList: Array<{ id: string }> = JSON.parse(
+      localStorage.getItem(key) || '[]',
+    );
 
     if (isSaved) {
+      try {
+        await api.post(`/users/${user.id}/unsave`, { penginapanId: id });
+      } catch {}
       localStorage.setItem(
         key,
-        JSON.stringify(savedList.filter((s: any) => s.id !== id)),
+        JSON.stringify(savedList.filter((s) => s.id !== id)),
       );
 
       setIsSaved(false);
 
-      toast.success('Dihapus dari simpanan.');
+      toast.success('Removed from saved stays.');
     } else if (item) {
+      try {
+        await api.post(`/users/${user.id}/save`, { penginapanId: id });
+      } catch {}
       localStorage.setItem(
         key,
         JSON.stringify([
-          ...savedList,
+          ...savedList.filter((s) => s.id !== id),
           {
             id: item.id,
             title: item.title,
@@ -252,26 +272,26 @@ const DetailPage: React.FC = () => {
 
       setIsSaved(true);
 
-      toast.success('Berhasil disimpan.');
+      toast.success('Saved to your list.');
     }
   };
 
   // BOOK
   const handleBook = () => {
-    if (isAdminOrSuperAdmin) {
-      toast.error('Admin tidak dapat memesan.');
+    if (isStaffUser) {
+      toast.error('Admins cannot place bookings.');
 
       return;
     }
 
     if (!dateRange?.from) {
-      toast.error('Pilih tanggal check-in terlebih dahulu.');
+      toast.error('Please select check-in dates first.');
 
       return;
     }
 
     if (!hasSelectedGuests) {
-      toast.error('Tentukan jumlah tamu terlebih dahulu.');
+      toast.error('Please specify the number of guests first.');
 
       return;
     }
@@ -287,7 +307,7 @@ const DetailPage: React.FC = () => {
         `/explore/${id}/booking?start=${startStr}&end=${endStr}&rooms=${rooms}&adults=${adults}&children=${children}`,
       );
 
-      toast.error('Login untuk melanjutkan pemesanan.');
+      toast.error('Please sign in to continue booking.');
 
       return;
     }
@@ -331,15 +351,15 @@ const DetailPage: React.FC = () => {
         <div className="bg-white border-[6px] border-black p-12 rounded-3xl shadow-[12px_12px_0px_0px_black] max-w-lg">
           <FaExclamationTriangle className="mx-auto text-7xl text-[#e63b2e] mb-6" />
 
-          <h1 className="text-4xl font-black uppercase mb-4">Item Not Found</h1>
+          <h1 className="text-4xl font-semibold uppercase mb-4">Item Not Found</h1>
 
-          <p className="font-bold text-stone-500 mb-8 uppercase tracking-widest">
-            Destinasi tidak ditemukan atau sudah dipindahkan.
+          <p className="font-semibold text-stone-500 mb-8 uppercase tracking-widest">
+            Destination not found or has been removed.
           </p>
 
           <Link
             href="/explore"
-            className="cursor-pointer inline-flex items-center gap-2 bg-black text-white px-8 py-4 font-black uppercase rounded-xl border-[3px] border-black shadow-[6px_6px_0px_0px_black] hover:bg-[#ffcc00] hover:text-black transition-all"
+            className="cursor-pointer inline-flex items-center gap-2 bg-black text-white px-8 py-4 font-semibold uppercase rounded-xl border-[3px] border-black shadow-[6px_6px_0px_0px_black] hover:bg-[#ffcc00] hover:text-black transition-all"
           >
             <FaArrowLeft />
             Back to Explore
@@ -357,7 +377,7 @@ const DetailPage: React.FC = () => {
           item={item}
           onClose={() => setShowGallery(false)}
           onBook={handleBook}
-          isAdminOrSuperAdmin={isAdminOrSuperAdmin}
+          isStaffUser={isStaffUser}
         />
       )}
 
@@ -366,7 +386,7 @@ const DetailPage: React.FC = () => {
         <div className="flex justify-between items-center mb-6">
           <button
             onClick={() => router.back()}
-            className="cursor-pointer flex items-center gap-2 font-black uppercase text-[9px] tracking-widest hover:-translate-x-0.5 transition-all"
+            className="cursor-pointer flex items-center gap-2 font-semibold uppercase text-[9px] tracking-widest hover:-translate-x-0.5 transition-all"
           >
             <FaArrowLeft className="text-xs" />
             Back to Explore
@@ -376,7 +396,7 @@ const DetailPage: React.FC = () => {
           {mounted && (
             <button
               onClick={handleToggleSave}
-              className={`border-2 border-black px-4 py-2 rounded-lg font-black uppercase text-[9px] tracking-widest flex items-center gap-2 shadow-[3px_3px_0px_0px_black] hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all ${
+              className={`border-2 border-black px-4 py-2 rounded-lg font-semibold uppercase text-[9px] tracking-widest flex items-center gap-2 shadow-[3px_3px_0px_0px_black] hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all ${
                 isSaved ? 'bg-[#ffcc00] text-black' : 'bg-white text-black'
               }`}
             >
@@ -437,7 +457,7 @@ const DetailPage: React.FC = () => {
             hasSelectedGuests={hasSelectedGuests}
             dateRange={dateRange}
             displayMonth={displayMonth}
-            isAdminOrSuperAdmin={isAdminOrSuperAdmin}
+            isStaffUser={isStaffUser}
             onAdultsChange={setAdults}
             onChildrenChange={setChildren}
             onRoomsChange={setRooms}

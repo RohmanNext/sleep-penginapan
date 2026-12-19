@@ -45,12 +45,12 @@ const NeoPagination: React.FC<NeoPaginationProps> = ({
   const items = getPaginationRange(safePage, totalPages);
 
   const pageBtnClass = (active: boolean) =>
-    `w-10 h-10 flex items-center justify-center border-[3px] border-black font-black transition-all rounded-lg shadow-[3px_3px_0px_0px_black] cursor-pointer ${
+    `w-10 h-10 flex items-center justify-center border-[3px] border-black font-semibold transition-all rounded-lg shadow-[3px_3px_0px_0px_black] cursor-pointer ${
       active ? 'bg-black text-white' : 'bg-white hover:bg-stone-50'
     }`;
 
   const navBtnClass =
-    'flex h-10 w-10 items-center justify-center rounded-lg border-[3px] border-black bg-white font-black shadow-[3px_3px_0px_0px_black] transition-all hover:bg-[#ffcc00] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer';
+    'flex h-10 w-10 items-center justify-center rounded-lg border-[3px] border-black bg-white font-semibold shadow-[3px_3px_0px_0px_black] transition-all hover:bg-[#ffcc00] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer';
 
   return (
     <nav
@@ -62,7 +62,7 @@ const NeoPagination: React.FC<NeoPaginationProps> = ({
         onClick={() => onPageChange(safePage - 1)}
         disabled={safePage <= 1}
         className={navBtnClass}
-        aria-label="Halaman sebelumnya"
+        aria-label="Previous page"
       >
         <FaChevronLeft />
       </button>
@@ -72,7 +72,7 @@ const NeoPagination: React.FC<NeoPaginationProps> = ({
           item === 'ellipsis' ? (
             <span
               key={`ellipsis-${index}`}
-              className="w-10 h-10 flex items-center justify-center font-black text-black select-none"
+              className="w-10 h-10 flex items-center justify-center font-semibold text-black select-none"
               aria-hidden
             >
               ...
@@ -84,7 +84,7 @@ const NeoPagination: React.FC<NeoPaginationProps> = ({
               onClick={() => onPageChange(item)}
               className={pageBtnClass(safePage === item)}
               aria-current={safePage === item ? 'page' : undefined}
-              aria-label={`Halaman ${item}`}
+              aria-label={`Page ${item}`}
             >
               {item}
             </button>
@@ -97,7 +97,7 @@ const NeoPagination: React.FC<NeoPaginationProps> = ({
         onClick={() => onPageChange(safePage + 1)}
         disabled={safePage >= totalPages}
         className={navBtnClass}
-        aria-label="Halaman berikutnya"
+        aria-label="Next page"
       >
         <FaChevronRight />
       </button>

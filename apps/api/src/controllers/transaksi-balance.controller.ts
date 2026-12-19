@@ -1,130 +1,77 @@
-import { Request, Response } from 'express';
-import prisma from '../prisma';
+import { Response } from 'express';
+import { AuthRequest } from '../middleware/auth.middleware';
+import { TransaksiBalanceService } from '../services/transaksi-balance.service';
+import { HttpReply } from '../utils/http-reply';
 
 export class TransaksiBalanceController {
-  async createTransaksiBalance(req: Request, res: Response) {
+  private readonly txService: TransaksiBalanceService;
+
+  constructor(txService: TransaksiBalanceService) {
+    this.txService = txService;
+  }
+
+  public async createTransaksiBalance(
+    req: AuthRequest,
+    res: Response,
+  ): Promise<Response> {
     try {
-      const { userId, nominal, metodePembayaran } = req.body;
-
-      const MIN = 10_000;
-      const MAX = 12_000_000_000;
-
-      if (!userId || !nominal || Number(nominal) <= 0) {
-        return res.status(400).send({ message: 'userId and a positive nominal are required.' });
+      if (!req.user?.id) {
+        return res.status(401).send({ message: 'Authentication required.' });
       }
-
-      if (Number(nominal) < MIN) {
-        return res.status(400).send({ message: `Nominal minimum adalah Rp ${MIN.toLocaleString('id-ID')}.` });
-      }
-
-      if (Number(nominal) > MAX) {
-        return res.status(400).send({ message: `Nominal maksimum adalah Rp ${MAX.toLocaleString('id-ID')}.` });
-      }
-
-      const userExists = await prisma.user.findUnique({ where: { id: userId } });
-      if (!userExists) {
-        return res.status(404).send({ message: 'User not found.' });
-      }
-
-      const transaction = await prisma.$transaction(async (tx: any) => {
-        const topup = await tx.transaksiTopup.create({
-          data: {
-            userId,
-            nominal: Number(nominal),
-            metodePembayaran: metodePembayaran || 'TOP UP',
-            status: 'SUCCESS',
-          },
-        });
-
-        await tx.balance.update({
-          where: { userId },
-          data: { saldo: { increment: Number(nominal) } },
-        });
-
-        return topup;
-      });
-
+      const transaction = await this.txService.topupBalance(
+        req.body?.userId,
+        req.user.id,
+        req.body?.nominal,
+        req.body?.metodePembayaran,
+      );
       return res.status(201).send({
-        message: 'Balance top-up transaction successful',
+        message: 'Balance top-up transaction successful.',
         transaction,
       });
-    } catch (error: any) {
-      return res.status(500).send({ message: 'Internal server error', error: error.message });
+    } catch (error: unknown) {
+      return HttpReply.handleError(res, error);
     }
   }
 
-  async withdrawBalance(req: Request, res: Response) {
+  public async withdrawBalance(
+    req: AuthRequest,
+    res: Response,
+  ): Promise<Response> {
     try {
-      const { userId, nominal, metodePembayaran } = req.body;
-
-      const MIN = 10_000;
-      const MAX = 12_000_000_000;
-
-      if (!userId || !nominal || Number(nominal) <= 0) {
-        return res.status(400).send({ message: 'userId and a positive nominal are required.' });
+      if (!req.user?.id) {
+        return res.status(401).send({ message: 'Authentication required.' });
       }
-
-      if (Number(nominal) < MIN) {
-        return res.status(400).send({ message: `Nominal minimum adalah Rp ${MIN.toLocaleString('id-ID')}.` });
-      }
-
-      if (Number(nominal) > MAX) {
-        return res.status(400).send({ message: `Nominal maksimum adalah Rp ${MAX.toLocaleString('id-ID')}.` });
-      }
-
-      const userExists = await prisma.user.findUnique({ where: { id: userId } });
-      if (!userExists) {
-        return res.status(404).send({ message: 'User not found.' });
-      }
-
-      const balance = await prisma.balance.findUnique({ where: { userId } });
-      if (!balance) {
-        return res.status(404).send({ message: 'Balance record not found.' });
-      }
-
-      if (Number(balance.saldo) < Number(nominal)) {
-        return res.status(400).send({ message: 'Saldo tidak mencukupi untuk penarikan ini.' });
-      }
-
-      const transaction = await prisma.$transaction(async (tx: any) => {
-        const withdraw = await tx.transaksiTopup.create({
-          data: {
-            userId,
-            nominal: Number(nominal),
-            metodePembayaran: metodePembayaran || 'TARIK TUNAI',
-            status: 'WITHDRAW',
-          },
-        });
-
-        await tx.balance.update({
-          where: { userId },
-          data: { saldo: { decrement: Number(nominal) } },
-        });
-
-        return withdraw;
-      });
-
+      const transaction = await this.txService.withdrawBalance(
+        req.body?.userId,
+        req.user.id,
+        req.body?.nominal,
+        req.body?.metodePembayaran,
+      );
       return res.status(201).send({
-        message: 'Withdrawal successful',
+        message: 'Withdrawal successful.',
         transaction,
       });
-    } catch (error: any) {
-      return res.status(500).send({ message: 'Internal server error', error: error.message });
+    } catch (error: unknown) {
+      return HttpReply.handleError(res, error);
     }
   }
 
-  async getTransaksiBalanceByUserId(req: Request, res: Response) {
+  public async getTransaksiBalanceByUserId(
+    req: AuthRequest,
+    res: Response,
+  ): Promise<Response> {
     try {
-      const { userId } = req.params;
-
-      const transactions = await prisma.transaksiTopup.findMany({
-        where: { userId },
-        orderBy: { createdAt: 'desc' },
-      });
-
+      if (!req.user?.id) {
+        return res.status(401).send({ message: 'Authentication required.' });
+      }
+      const transactions = await this.txService.getHistory(
+        String(req.params.userId),
+        req.user.id,
+        req.user.role,
+      );
       return res.status(200).send(transactions);
-    } catch (error: any) {
-      return res.status(500).send({ message: 'Internal server error', error: error.message });
+    } catch (error: unknown) {
+      return HttpReply.handleError(res, error);
     }
   }
 }

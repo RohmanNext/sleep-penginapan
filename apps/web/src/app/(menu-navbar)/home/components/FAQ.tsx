@@ -31,7 +31,7 @@ export default function FAQ() {
 
   return (
     <section className="max-w-175 h-100 mx-auto mb-24 font-['Inter'] px-4 sm:px-6">
-      <h2 className="text-lg lg:text-xl font-black mb-8 text-center tracking-tight">
+      <h2 className="text-lg lg:text-xl font-semibold mb-8 text-center tracking-tight">
         Common Questions
       </h2>
 
@@ -48,7 +48,7 @@ export default function FAQ() {
               }
               className="w-full flex items-center justify-between p-3 md:p-4 text-left cursor-default"
             >
-              <span className="text-xs font-black tracking-tight">
+              <span className="text-xs font-semibold tracking-tight">
                 {faq.question}
               </span>
 
@@ -64,7 +64,7 @@ export default function FAQ() {
                 openIndex === index ? 'max-h-48' : 'max-h-0'
               }`}
             >
-              <div className="px-6 pb-6 pt-4 text-stone-600 font-bold text-sm border-t-2 border-black/5 leading-relaxed">
+              <div className="px-6 pb-6 pt-4 text-stone-600 font-semibold text-sm border-t-2 border-black/5 leading-relaxed">
                 {faq.answer}
               </div>
             </div>

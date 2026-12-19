@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { MapPin, Mail, Phone, Send } from 'lucide-react';
 import api from '@/lib/api';
+import { getErrorMessage } from '@/types/api.types';
 
 const ReportPage: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -22,16 +23,16 @@ const ReportPage: React.FC = () => {
       !formData.subject ||
       !formData.message
     ) {
-      toast.error('Mohon lengkapi semua kolom!');
+      toast.error('Please fill in all fields!');
       return;
     }
 
     try {
       setIsSubmitting(true);
       await api.post('/report/send-report', formData);
-      toast.success('Laporan Terkirim!', {
+      toast.success('Report Sent!', {
         description:
-          'Laporan Anda telah berhasil kami kirimkan ke email admin dan akan segera diproses.',
+          'Your report has been successfully delivered to our admin team and will be processed shortly.',
       });
 
       setFormData({
@@ -40,11 +41,10 @@ const ReportPage: React.FC = () => {
         subject: '',
         message: '',
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
       toast.error(
-        err?.response?.data?.error ||
-          'Gagal mengirimkan laporan. Silakan coba lagi.',
+        getErrorMessage(err, 'Failed to send report. Please try again.'),
       );
     } finally {
       setIsSubmitting(false);
@@ -55,7 +55,7 @@ const ReportPage: React.FC = () => {
     <div className="min-h-screen bg-[#f5f0e8] pt-12 pb-60 px-6 font-['Space_Grotesk'] antialiased">
       <div className="max-w-[1000px] mx-auto">
         {/* Header */}
-        <h1 className="text-2xl md:text-3xl font-black mb-12 text-center uppercase">
+        <h1 className="text-2xl md:text-3xl font-semibold mb-12 text-center uppercase">
           Report
         </h1>
 
@@ -63,11 +63,11 @@ const ReportPage: React.FC = () => {
           {/* Info Side */}
           <div className="lg:col-span-5 space-y-6">
             <div className="bg-white border-[3px] border-black p-6 rounded-2xl shadow-[6px_6px_0px_0px_black]">
-              <h3 className="text-lg font-black uppercase mb-4 tracking-tight">
-                Informasi Kontak
+              <h3 className="text-lg font-semibold uppercase mb-4 tracking-tight">
+                Contact Information
               </h3>
-              <p className="text-stone-600 text-xs font-bold uppercase tracking-wider mb-6">
-                Kami siap membantu Anda menyelesaikan masalah penginapan Anda.
+              <p className="text-stone-600 text-xs font-semibold uppercase tracking-wider mb-6">
+                We are ready to help you resolve any issues with your stay.
               </p>
 
               <div className="space-y-4">
@@ -76,10 +76,10 @@ const ReportPage: React.FC = () => {
                     <MapPin className="w-4 h-4 text-black" />
                   </div>
                   <div>
-                    <p className="text-[8px] font-black uppercase opacity-40 leading-none">
-                      Kantor Pusat
+                    <p className="text-[8px] font-semibold uppercase opacity-40 leading-none">
+                      Headquarters
                     </p>
-                    <p className="text-xs font-black uppercase mt-0.5">
+                    <p className="text-xs font-semibold uppercase mt-0.5">
                       Jakarta, Indonesia
                     </p>
                   </div>
@@ -90,10 +90,10 @@ const ReportPage: React.FC = () => {
                     <Mail className="w-4 h-4 text-white" />
                   </div>
                   <div>
-                    <p className="text-[8px] font-black uppercase opacity-40 leading-none">
-                      Surel Resmi
+                    <p className="text-[8px] font-semibold uppercase opacity-40 leading-none">
+                      Official Email
                     </p>
-                    <p className="text-xs font-black mt-0.5">
+                    <p className="text-xs font-semibold mt-0.5">
                       support@trips.com
                     </p>
                   </div>
@@ -104,10 +104,10 @@ const ReportPage: React.FC = () => {
                     <Phone className="w-4 h-4 text-white" />
                   </div>
                   <div>
-                    <p className="text-[8px] font-black uppercase opacity-40 leading-none">
-                      Layanan Telepon
+                    <p className="text-[8px] font-semibold uppercase opacity-40 leading-none">
+                      Phone Support
                     </p>
-                    <p className="text-xs font-black uppercase mt-0.5">
+                    <p className="text-xs font-semibold uppercase mt-0.5">
                       +62 21-1234-5678
                     </p>
                   </div>
@@ -117,13 +117,13 @@ const ReportPage: React.FC = () => {
 
             {/* Quick Tips */}
             <div className="bg-black text-white p-6 rounded-2xl border-[3px] border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,0.15)]">
-              <h4 className="font-black uppercase text-[#ffcc00] text-sm mb-2 tracking-tight">
-                Penting
+              <h4 className="font-semibold uppercase text-[#ffcc00] text-sm mb-2 tracking-tight">
+                Important
               </h4>
-              <p className="text-[10px] opacity-80 font-bold uppercase leading-relaxed">
-                Untuk masalah terkait transaksi atau pengembalian dana, mohon
-                sertakan ID Pemesanan Anda di kolom subjek laporan untuk
-                mempercepat penyelesaian.
+              <p className="text-[10px] opacity-80 font-semibold uppercase leading-relaxed">
+                For issues related to transactions or refunds, please include
+                your Booking ID in the report subject line to speed up
+                resolution.
               </p>
             </div>
           </div>
@@ -135,8 +135,8 @@ const ReportPage: React.FC = () => {
               className="bg-white border-[3px] border-black p-8 rounded-2xl shadow-[6px_6px_0px_0px_black] space-y-6"
             >
               <div>
-                <label className="block text-[9px] font-black uppercase opacity-60 mb-2">
-                  Nama Lengkap
+                <label className="block text-[9px] font-semibold uppercase opacity-60 mb-2">
+                  Full Name
                 </label>
                 <input
                   type="text"
@@ -144,14 +144,14 @@ const ReportPage: React.FC = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, name: e.target.value })
                   }
-                  placeholder="Masukkan nama Anda"
-                  className="w-full bg-stone-50 border-2 border-black p-3 font-bold text-xs rounded-xl outline-none focus:bg-white focus:ring-4 focus:ring-[#ffcc00]/20 transition-all placeholder:text-stone-300"
+                  placeholder="Enter your full name"
+                  className="w-full bg-stone-50 border-2 border-black p-3 font-semibold text-xs rounded-xl outline-none focus:bg-white focus:ring-4 focus:ring-[#ffcc00]/20 transition-all placeholder:text-stone-300"
                 />
               </div>
 
               <div>
-                <label className="block text-[9px] font-black uppercase opacity-60 mb-2">
-                  Alamat Email
+                <label className="block text-[9px] font-semibold uppercase opacity-60 mb-2">
+                  Email Address
                 </label>
                 <input
                   type="email"
@@ -160,13 +160,13 @@ const ReportPage: React.FC = () => {
                     setFormData({ ...formData, email: e.target.value })
                   }
                   placeholder="name@example.com"
-                  className="w-full bg-stone-50 border-2 border-black p-3 font-bold text-xs rounded-xl outline-none focus:bg-white focus:ring-4 focus:ring-[#ffcc00]/20 transition-all placeholder:text-stone-300"
+                  className="w-full bg-stone-50 border-2 border-black p-3 font-semibold text-xs rounded-xl outline-none focus:bg-white focus:ring-4 focus:ring-[#ffcc00]/20 transition-all placeholder:text-stone-300"
                 />
               </div>
 
               <div>
-                <label className="block text-[9px] font-black uppercase opacity-60 mb-2">
-                  Subjek Laporan
+                <label className="block text-[9px] font-semibold uppercase opacity-60 mb-2">
+                  Report Subject
                 </label>
                 <input
                   type="text"
@@ -174,14 +174,14 @@ const ReportPage: React.FC = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, subject: e.target.value })
                   }
-                  placeholder="Contoh: Kendala Pembayaran / ID Pemesanan"
-                  className="w-full bg-stone-50 border-2 border-black p-3 font-bold text-xs rounded-xl outline-none focus:bg-white focus:ring-4 focus:ring-[#ffcc00]/20 transition-all placeholder:text-stone-300"
+                  placeholder="Example: Payment Issue / Booking ID"
+                  className="w-full bg-stone-50 border-2 border-black p-3 font-semibold text-xs rounded-xl outline-none focus:bg-white focus:ring-4 focus:ring-[#ffcc00]/20 transition-all placeholder:text-stone-300"
                 />
               </div>
 
               <div>
-                <label className="block text-[9px] font-black uppercase opacity-60 mb-2">
-                  Pesan Laporan
+                <label className="block text-[9px] font-semibold uppercase opacity-60 mb-2">
+                  Report Message
                 </label>
                 <textarea
                   rows={5}
@@ -189,17 +189,17 @@ const ReportPage: React.FC = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, message: e.target.value })
                   }
-                  placeholder="Jelaskan kendala Anda secara rinci..."
-                  className="w-full bg-stone-50 border-2 border-black p-3 font-bold text-xs rounded-xl outline-none focus:bg-white focus:ring-4 focus:ring-[#ffcc00]/20 transition-all placeholder:text-stone-300 resize-none"
+                  placeholder="Describe your issue in detail..."
+                  className="w-full bg-stone-50 border-2 border-black p-3 font-semibold text-xs rounded-xl outline-none focus:bg-white focus:ring-4 focus:ring-[#ffcc00]/20 transition-all placeholder:text-stone-300 resize-none"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-4 bg-black text-white hover:bg-[#ffcc00] hover:text-black font-black uppercase text-xs tracking-widest border-2 border-black rounded-xl shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full py-4 bg-black text-white hover:bg-[#ffcc00] hover:text-black font-semibold uppercase text-xs tracking-widest border-2 border-black rounded-xl shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <span>{isSubmitting ? 'Mengirim...' : 'Kirim Laporan'}</span>
+                <span>{isSubmitting ? 'Sending...' : 'Send Report'}</span>
                 <Send className="w-3.5 h-3.5" />
               </button>
             </form>

@@ -23,23 +23,42 @@ import {
   adminPageSubtitle,
   adminPrimaryBtn,
   adminTableCell,
-  adminTableCellMuted,
+  tableCellMuted,
 } from '../adminActionStyles';
 
 import { Item, PROVINCES_BY_COUNTRY, PREDEFINED_FACILITIES } from './types';
 import { BedConfigsSection } from './BedConfigsSection';
 import { ImageSection } from './ImageSection';
+import {
+  ApiCategory,
+  ApiCoupon,
+  ApiDestination,
+  ApiProperty,
+  getErrorMessage,
+} from '@/types/api.types';
+
+const PROVINCE_ALIAS: Record<string, string> = {
+  'Jawa Barat': 'West Java',
+  'Jawa Tengah': 'Central Java',
+  'Jawa Timur': 'East Java',
+  'Sumatera Utara': 'North Sumatra',
+  'Sumatera Barat': 'West Sumatra',
+  'Sulawesi Selatan': 'South Sulawesi',
+  'Kalimantan Timur': 'East Kalimantan',
+  'Nusa Tenggara Barat': 'West Nusa Tenggara',
+};
 
 const KelolaAdminPage: React.FC = () => {
   const { user } = useAuthStore();
 
   const [items, setItems] = useState<Item[]>([]);
-  const [dbCategories, setDbCategories] = useState<any[]>([]);
-  const [dbDestinations, setDbDestinations] = useState<any[]>([]);
+  const [dbCategories, setDbCategories] = useState<ApiCategory[]>([]);
+  const [, setDbDestinations] = useState<ApiDestination[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<Item | null>(null);
   const [itemPage, setItemPage] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [fileMap, setFileMap] = useState<Record<string, File>>({});
 
   // Destination selection state
   const [selNegara, setSelNegara] = useState('');
@@ -70,12 +89,12 @@ const KelolaAdminPage: React.FC = () => {
 
   const fetchItems = useCallback(async () => {
     try {
-      const { data } = await api.get('/penginapan', {
+      const { data } = await api.get<ApiProperty[]>('/penginapan', {
         params: {
           adminId: user?.id,
         },
       });
-      const mapped = (data || []).map((it: any) => ({
+      const mapped: Item[] = (data || []).map((it) => ({
         id: it.id,
         title: it.title,
         location: it.kategoriDestinasi
@@ -92,11 +111,11 @@ const KelolaAdminPage: React.FC = () => {
         kategoriDestinasiId: it.kategoriDestinasiId,
         isPromo: (it.cupons || []).length > 0,
         isPopular: (it.ratingRataRata || 0) >= 4.5,
-        facilities: (it.kategoriFasilitas || []).map((f: any) => f.nama),
+        facilities: (it.kategoriFasilitas || []).map((f) => f.nama),
         rules: it.rules || '',
         faq: it.faq || '',
-        umurPenginapan: it.umurPenginapan,
-        bedConfigs: (it.kategoriKamar || []).map((k: any) => ({
+        umurPenginapan: it.umurPenginapan ?? undefined,
+        bedConfigs: (it.kategoriKamar || []).map((k) => ({
           maxKasur: k.maxKasur,
           maxAdult: k.maxAdult,
           maxChild: k.maxChild,
@@ -115,7 +134,7 @@ const KelolaAdminPage: React.FC = () => {
       setItems(mapped);
     } catch (err) {
       console.error(err);
-      toast.error('Gagal memuat data penginapan');
+      toast.error('Failed to load stays');
     }
   }, [user?.id]);
 
@@ -123,13 +142,13 @@ const KelolaAdminPage: React.FC = () => {
     try {
       const [{ data: categoriesData }, { data: destinationsData }] =
         await Promise.all([
-          api.get('/penginapan/categories'),
-          api.get('/penginapan/destinations'),
+          api.get<ApiCategory[]>('/penginapan/categories'),
+          api.get<ApiDestination[]>('/penginapan/destinations'),
         ]);
       setDbCategories(categoriesData || []);
       setDbDestinations(destinationsData || []);
     } catch (err) {
-      console.error('Gagal memuat metadata:', err);
+      console.error('Failed to load metadata:', err);
     }
   };
 
@@ -144,90 +163,89 @@ const KelolaAdminPage: React.FC = () => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      // --- Validasi FE ---
+      // Frontend Validation
       if (!formData.title || !formData.title.trim()) {
-        toast.error('Nama Penginapan wajib diisi');
+        toast.error('Stay name is required');
         setIsSubmitting(false);
         return;
       }
       if (!formData.kategoriPenginapanId) {
-        toast.error('Silakan pilih Kategori Penginapan');
+        toast.error('Please select a Stay Category');
         setIsSubmitting(false);
         return;
       }
       if (!selNegara || !selProvinsi || !selDaerah) {
-        toast.error('Silakan pilih Negara, Provinsi, dan Daerah');
+        toast.error('Please select Country, Province, and Area');
         setIsSubmitting(false);
         return;
       }
       if (!formData.address || !formData.address.trim()) {
-        toast.error('Alamat Lengkap wajib diisi');
+        toast.error('Full Address is required');
         setIsSubmitting(false);
         return;
       }
       if (!formData.description || !formData.description.trim()) {
-        toast.error('Deskripsi wajib diisi');
+        toast.error('Description is required');
         setIsSubmitting(false);
         return;
       }
       if (!formData.facilities || formData.facilities.length === 0) {
-        toast.error('Pilih minimal 1 fasilitas');
+        toast.error('Select at least 1 facility');
         setIsSubmitting(false);
         return;
       }
       if (!formData.rules || !formData.rules.trim()) {
-        toast.error('Peraturan wajib diisi');
+        toast.error('Rules are required');
         setIsSubmitting(false);
         return;
       }
       if (!formData.faq || !formData.faq.trim()) {
-        toast.error('FAQ wajib diisi');
+        toast.error('FAQ is required');
         setIsSubmitting(false);
         return;
       }
       if (!formData.images || formData.images.length === 0) {
-        toast.error('Upload minimal 1 gambar penginapan');
+        toast.error('Upload at least 1 stay image');
         setIsSubmitting(false);
         return;
       }
       if (!formData.umurPenginapan || Number(formData.umurPenginapan) < 1) {
-        toast.error('Lama Penginapan wajib diisi minimal 1 hari');
+        toast.error('Minimum stay duration must be at least 1 day');
         setIsSubmitting(false);
         return;
       }
 
-      // Validasi kamar
+      // Room Validation
       if (!formData.bedConfigs || formData.bedConfigs.length !== 1) {
-        toast.error('Setiap penginapan wajib memiliki tepat 1 kamar.');
+        toast.error('Each stay must have exactly 1 room configuration.');
         setIsSubmitting(false);
         return;
       }
       for (const config of formData.bedConfigs || []) {
         if (!config.maxKasur || config.maxKasur < 1) {
-          toast.error('Max Kasur wajib diisi minimal 1');
+          toast.error('Max Beds must be at least 1');
           setIsSubmitting(false);
           return;
         }
         if (!config.maxAdult || config.maxAdult < 1) {
-          toast.error('Max Adult wajib diisi minimal 1');
+          toast.error('Max Adult must be at least 1');
           setIsSubmitting(false);
           return;
         }
         if (!config.maxKamar || config.maxKamar < 1) {
-          toast.error('Max Kamar wajib diisi minimal 1');
+          toast.error('Max Rooms must be at least 1');
           setIsSubmitting(false);
           return;
         }
         if (!config.harga || config.harga < 1) {
-          toast.error('Harga wajib diisi dan tidak boleh 0');
+          toast.error('Price is required and must be greater than 0');
           setIsSubmitting(false);
           return;
         }
-        // maxChild boleh 0 — tidak divalidasi
       }
 
       // Auto-create or find destination
-      const { data: destinationData } = await api.post(
+      const { data: destinationData } = await api.post<ApiDestination>(
         '/penginapan/destinations',
         {
           negara: selNegara,
@@ -238,48 +256,94 @@ const KelolaAdminPage: React.FC = () => {
 
       const kategoriDestinasiId = destinationData.id;
 
-      const payload = {
-        title: formData.title,
-        kategoriPenginapanId: formData.kategoriPenginapanId,
-        kategoriDestinasiId: kategoriDestinasiId,
-        address: formData.address || formData.location,
-        description: formData.description || '',
-        umurPenginapan: formData.umurPenginapan
-          ? Number(formData.umurPenginapan)
-          : 7,
-        rules: formData.rules || '',
-        faq: formData.faq || '',
-        image: formData.images || (formData.image ? [formData.image] : []),
-        fasilitas: formData.facilities || [],
-        kamar: (formData.bedConfigs || []).map((b) => ({
-          maxKasur: Number(b.maxKasur),
-          maxAdult: Number(b.maxAdult),
-          maxChild: Number(b.maxChild),
-          maxKamar: Number(b.maxKamar) || 1,
-          harga: Number(b.harga),
-          hargaPerChild: Number(b.hargaPerChild || 0),
-        })),
-      };
+      const allImages = formData.images || (formData.image ? [formData.image] : []);
+      const existingUrls = allImages.filter((url) => !url.startsWith('blob:'));
+      const newFiles = allImages
+        .filter((url) => url.startsWith('blob:') && fileMap[url])
+        .map((url) => fileMap[url]);
 
-      let savedItem: any;
-      if (editingItem) {
-        const { data } = await api.put(
-          `/penginapan/${editingItem.id}`,
-          payload,
+      const kamarPayload = (formData.bedConfigs || []).map((b) => ({
+        maxKasur: Number(b.maxKasur),
+        maxAdult: Number(b.maxAdult),
+        maxChild: Number(b.maxChild),
+        maxKamar: Number(b.maxKamar) || 1,
+        harga: Number(b.harga),
+        hargaPerChild: Number(b.hargaPerChild || 0),
+      }));
+
+      let savedItem: ApiProperty | undefined;
+      if (newFiles.length > 0) {
+        const multipart = new FormData();
+        multipart.append('title', formData.title);
+        multipart.append('kategoriPenginapanId', formData.kategoriPenginapanId);
+        multipart.append('kategoriDestinasiId', kategoriDestinasiId);
+        multipart.append('address', formData.address || formData.location || '');
+        multipart.append('description', formData.description || '');
+        multipart.append(
+          'umurPenginapan',
+          String(formData.umurPenginapan ? Number(formData.umurPenginapan) : 7),
         );
-        savedItem = data.penginapan;
+        multipart.append('rules', formData.rules || '');
+        multipart.append('faq', formData.faq || '');
+        multipart.append('image', JSON.stringify(existingUrls));
+        multipart.append('fasilitas', JSON.stringify(formData.facilities || []));
+        multipart.append('kamar', JSON.stringify(kamarPayload));
+        newFiles.forEach((file) => multipart.append('images', file));
+
+        if (editingItem) {
+          const { data } = await api.put<{ penginapan?: ApiProperty }>(
+            `/penginapan/${editingItem.id}`,
+            multipart,
+            { headers: { 'Content-Type': 'multipart/form-data' } },
+          );
+          savedItem = data.penginapan;
+        } else {
+          const { data } = await api.post<{ penginapan?: ApiProperty }>(
+            '/penginapan',
+            multipart,
+            { headers: { 'Content-Type': 'multipart/form-data' } },
+          );
+          savedItem = data.penginapan;
+        }
       } else {
-        const { data } = await api.post(`/penginapan`, payload);
-        savedItem = data.penginapan;
+        const payload = {
+          title: formData.title,
+          kategoriPenginapanId: formData.kategoriPenginapanId,
+          kategoriDestinasiId: kategoriDestinasiId,
+          address: formData.address || formData.location,
+          description: formData.description || '',
+          umurPenginapan: formData.umurPenginapan
+            ? Number(formData.umurPenginapan)
+            : 7,
+          rules: formData.rules || '',
+          faq: formData.faq || '',
+          image: existingUrls,
+          fasilitas: formData.facilities || [],
+          kamar: kamarPayload,
+        };
+
+        if (editingItem) {
+          const { data } = await api.put<{ penginapan?: ApiProperty }>(
+            `/penginapan/${editingItem.id}`,
+            payload,
+          );
+          savedItem = data.penginapan;
+        } else {
+          const { data } = await api.post<{ penginapan?: ApiProperty }>(
+            '/penginapan',
+            payload,
+          );
+          savedItem = data.penginapan;
+        }
       }
 
       if (savedItem) {
         // Sync Coupon if needed
         if (formData.hasCoupon && formData.couponCode) {
           try {
-            const { data: couponsData } = await api.get('/cupons');
+            const { data: couponsData } = await api.get<ApiCoupon[]>('/cupons');
             const existing = couponsData.find(
-              (c: any) => c.penginapanId === savedItem.id,
+              (c) => c.penginapanId === savedItem?.id,
             );
             const couponPayload = {
               penginapanId: savedItem.id,
@@ -295,42 +359,45 @@ const KelolaAdminPage: React.FC = () => {
               await api.post('/cupons', couponPayload);
             }
           } catch (e) {
-            console.error('Gagal menyinkronkan kupon:', e);
+            console.error('Failed to sync coupon:', e);
           }
         } else {
           try {
-            const { data: couponsData } = await api.get('/cupons');
+            const { data: couponsData } = await api.get<ApiCoupon[]>('/cupons');
             const existing = couponsData.find(
-              (c: any) => c.penginapanId === savedItem.id,
+              (c) => c.penginapanId === savedItem?.id,
             );
             if (existing) {
               await api.delete(`/cupons/${existing.id}`);
             }
-          } catch (e) {}
+          } catch {
+            // Ignore cleanup failure when no coupon exists
+          }
         }
       }
 
       setIsModalOpen(false);
       setEditingItem(null);
+      setFileMap({});
       fetchItems();
-      toast.success('Item berhasil disimpan');
-    } catch (err: any) {
+      toast.success('Stay saved successfully');
+    } catch (err: unknown) {
       console.error(err);
-      toast.error(err?.response?.data?.message || 'Gagal menyimpan item');
+      toast.error(getErrorMessage(err, 'Failed to save stay'));
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleAdminDelete = async (id: string) => {
-    if (confirm('Apakah Anda yakin ingin menghapus item ini?')) {
+    if (confirm('Are you sure you want to delete this stay?')) {
       try {
         await api.delete(`/penginapan/${id}`);
         fetchItems();
-        toast.success('Item berhasil dihapus');
+        toast.success('Stay deleted successfully');
       } catch (err) {
         console.error(err);
-        toast.error('Gagal menghapus item');
+        toast.error('Failed to delete stay');
       }
     }
   };
@@ -356,21 +423,21 @@ const KelolaAdminPage: React.FC = () => {
 
   return !hasAccess ? (
     <div className="bg-white border-[3px] border-black p-8 rounded-2xl shadow-[6px_6px_0px_0px_black] text-center">
-      <p className="font-black uppercase text-sm text-red-500">
-        Akses ditolak. Halaman ini khusus untuk Admin.
+      <p className="font-semibold uppercase text-sm text-red-500">
+        Access denied. This page is for Admins only.
       </p>
     </div>
   ) : (
     <div className="space-y-6">
-      {/* Kelola Penginapan List */}
+      {/* Manage Stays List */}
       <div className="bg-white border-[3px] h-217.5 border-black p-6 rounded-2xl shadow-[6px_6px_0px_0px_black] flex flex-col gap-4">
-        <div className="border-b-[3px] border-black pb-4 flex justify-between items-center shrink-0">
+        <div className="] border-black pb-4 flex justify-between items-center shrink-0">
           <div>
-            <h2 className="text-xl md:text-2xl font-black uppercase tracking-tight">
-              Kelola Penginapan
+            <h2 className="text-xl md:text-2xl font-semibold uppercase tracking-tight">
+              Manage Stays
             </h2>
             <p className={adminPageSubtitle}>
-              Kelola semua penginapan ({items.length} Item)
+              Manage all stays ({items.length} Items)
             </p>
           </div>
           <button
@@ -403,6 +470,7 @@ const KelolaAdminPage: React.FC = () => {
               setSelNegara('');
               setSelProvinsi('');
               setSelDaerah('');
+              setFileMap({});
               setIsModalOpen(true);
             }}
             className={`${adminPrimaryBtn} px-4 sm:px-6 py-2.5 sm:py-3 text-[9px] sm:text-[10px] tracking-wider shadow-[4px_4px_0px_0px_black] hover:translate-x-px hover:translate-y-px hover:shadow-none`}
@@ -411,8 +479,8 @@ const KelolaAdminPage: React.FC = () => {
               className="text-xs sm:text-sm shrink-0 text-inherit"
               aria-hidden
             />
-            <span className="hidden sm:inline">Tambah Penginapan Baru</span>
-            <span className="sm:hidden">Tambah</span>
+            <span className="hidden sm:inline">Add New Stay</span>
+            <span className="sm:hidden">Add</span>
           </button>
         </div>
 
@@ -421,20 +489,20 @@ const KelolaAdminPage: React.FC = () => {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-black text-white font-black uppercase text-[9px] tracking-wider border-b-[3px] border-black">
-                    <th className="p-5">Gambar</th>
-                    <th className="p-5">Judul</th>
-                    <th className="p-5">Lokasi</th>
-                    <th className="p-5">Kategori</th>
-                    <th className="p-5">Link Penginapan</th>
-                    <th className="p-5 text-center">Aksi</th>
+                  <tr className="bg-black text-white font-semibold uppercase text-[9px] tracking-wider] border-black">
+                    <th className="p-5">Image</th>
+                    <th className="p-5">Title</th>
+                    <th className="p-5">Location</th>
+                    <th className="p-5">Category</th>
+                    <th className="p-5">Stay Link</th>
+                    <th className="p-5 text-center">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {items.slice((itemPage - 1) * 7, itemPage * 7).map((item) => (
                     <tr
                       key={item.id}
-                      className="border-b-2 border-black/10 last:border-0 hover:bg-[#f5f0e8]/30 transition-colors"
+                      className="border-black/10 last:border-0 hover:bg-[#f5f0e8]/30 transition-colors"
                     >
                       <td className="p-3">
                         <div className="w-14 h-14 border-2 border-black rounded-lg overflow-hidden relative bg-stone-100 shrink-0">
@@ -451,11 +519,11 @@ const KelolaAdminPage: React.FC = () => {
                         {item.title}
                       </td>
 
-                      <td className={`p-3 truncate ${adminTableCellMuted}`}>
+                      <td className={`p-3 truncate ${tableCellMuted}`}>
                         {item.location}
                       </td>
 
-                      <td className={`p-3 truncate ${adminTableCellMuted}`}>
+                      <td className={`p-3 truncate ${tableCellMuted}`}>
                         {item.category}
                       </td>
 
@@ -464,8 +532,8 @@ const KelolaAdminPage: React.FC = () => {
                           href={`/explore/${item.id}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          title="Lihat penginapan"
-                          aria-label="Lihat penginapan"
+                          title="View stay"
+                          aria-label="View stay"
                           className={adminActionView}
                         >
                           <FaExternalLinkAlt
@@ -478,10 +546,11 @@ const KelolaAdminPage: React.FC = () => {
                         <div className="flex justify-center gap-2">
                           <button
                             type="button"
-                            title="Edit penginapan"
-                            aria-label="Edit penginapan"
+                            title="Edit stay"
+                            aria-label="Edit stay"
                             onClick={() => {
                               setEditingItem(item);
+                              setFileMap({});
                               setFormData({
                                 ...item,
                                 images:
@@ -489,18 +558,19 @@ const KelolaAdminPage: React.FC = () => {
                                   (item.image ? [item.image] : []),
                               });
                               // Pre-populate destination dropdowns from existing item location
-                              // Parse "daerah, provinsi" format from item.location
                               const locParts = (item.location || '')
                                 .split(',')
                                 .map((s) => s.trim());
                               if (locParts.length >= 2) {
-                                setSelDaerah(locParts[0]);
-                                setSelProvinsi(locParts[1]);
-                                // Try to find negara from predefined data
+                                const areaName = locParts[0];
+                                const normalizedProv =
+                                  PROVINCE_ALIAS[locParts[1]] || locParts[1];
+                                setSelDaerah(areaName);
+                                setSelProvinsi(normalizedProv);
                                 const foundCountry = PROVINCES_BY_COUNTRY.find(
                                   (c) =>
                                     c.provinces.some(
-                                      (p) => p.name === locParts[1],
+                                      (p) => p.name === normalizedProv,
                                     ),
                                 );
                                 setSelNegara(
@@ -519,8 +589,8 @@ const KelolaAdminPage: React.FC = () => {
                           </button>
                           <button
                             type="button"
-                            title="Hapus penginapan"
-                            aria-label="Hapus penginapan"
+                            title="Delete stay"
+                            aria-label="Delete stay"
                             onClick={() => handleAdminDelete(item.id)}
                             className={adminActionDelete}
                           >
@@ -539,25 +609,25 @@ const KelolaAdminPage: React.FC = () => {
         </div>
 
         {items.length > 0 && (
-          <div className="flex justify-between items-center pt-3 border-t-2 border-black bg-stone-50/50 p-2 sm:p-2.5 rounded-xl border-2 shrink-0 gap-2">
+          <div className="flex justify-between items-center pt-3 border-black bg-stone-50/50 p-2 sm:p-2.5 rounded-xl border-2 shrink-0 gap-2">
             <button
               disabled={itemPage === 1}
               onClick={() => setItemPage((p) => Math.max(1, p - 1))}
-              className="px-2 py-1 sm:px-3 sm:py-1.5 border-2 border-black rounded-lg font-black text-[8px] sm:text-[9px] uppercase bg-white disabled:opacity-40 shadow-[1.5px_1.5px_0px_0px_black] cursor-pointer"
+              className="px-2 py-1 sm:px-3 sm:py-1.5 border-2 border-black rounded-lg font-semibold text-[8px] sm:text-[9px] uppercase bg-white disabled:opacity-40 shadow-[1.5px_1.5px_0px_0px_black] cursor-pointer"
             >
-              Sebelumnya
+              Previous
             </button>
-            <span className="font-black text-[9px] sm:text-[10px] uppercase text-center">
-              Halaman {itemPage} dari {Math.ceil(items.length / 7) || 1}
+            <span className="font-semibold text-[9px] sm:text-[10px] uppercase text-center">
+              Page {itemPage} of {Math.ceil(items.length / 7) || 1}
             </span>
             <button
               disabled={itemPage >= Math.ceil(items.length / 7)}
               onClick={() =>
                 setItemPage((p) => Math.min(Math.ceil(items.length / 7), p + 1))
               }
-              className="px-2 py-1 sm:px-3 sm:py-1.5 border-2 border-black rounded-lg font-black text-[8px] sm:text-[9px] uppercase bg-white disabled:opacity-40 shadow-[1.5px_1.5px_0px_0px_black] cursor-pointer"
+              className="px-2 py-1 sm:px-3 sm:py-1.5 border-2 border-black rounded-lg font-semibold text-[8px] sm:text-[9px] uppercase bg-white disabled:opacity-40 shadow-[1.5px_1.5px_0px_0px_black] cursor-pointer"
             >
-              Selanjutnya
+              Next
             </button>
           </div>
         )}
@@ -569,15 +639,15 @@ const KelolaAdminPage: React.FC = () => {
           <div className="fixed inset-0 z-100 flex items-center justify-center p-6 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
             <div className="bg-[#f5f0e8] border-[5px] border-black w-full max-w-187.5 rounded-3xl shadow-[15px_15px_0px_0px_black] overflow-hidden">
               <div className="bg-black text-white p-5 flex justify-between items-center">
-                <h2 className="text-xl font-black uppercase tracking-tight">
-                  {editingItem ? 'Edit Penginapan' : 'Tambah Penginapan Baru'}
+                <h2 className="text-xl font-semibold uppercase tracking-tight">
+                  {editingItem ? 'Edit Stay' : 'Add New Stay'}
                 </h2>
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  title="Tutup"
-                  aria-label="Tutup"
-                  className="text-xl text-white font-black hover:text-[#ffcc00] transition-colors cursor-pointer inline-flex items-center justify-center"
+                  title="Close"
+                  aria-label="Close"
+                  className="text-xl text-white font-semibold hover:text-[#ffcc00] transition-colors cursor-pointer inline-flex items-center justify-center"
                 >
                   <FaTimes className="text-inherit" />
                 </button>
@@ -588,10 +658,10 @@ const KelolaAdminPage: React.FC = () => {
                 className="p-6 space-y-5 text-left max-h-[75vh] overflow-y-auto pr-2"
               >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* 1. Nama Penginapan */}
+                  {/* 1. Stay Name */}
                   <div className="md:col-span-2">
-                    <label className="block font-black uppercase text-[9px] mb-1 text-stone-500">
-                      Nama Penginapan
+                    <label className="block font-semibold uppercase text-[9px] mb-1 text-stone-500">
+                      Stay Name
                     </label>
                     <input
                       required
@@ -600,14 +670,14 @@ const KelolaAdminPage: React.FC = () => {
                       onChange={(e) =>
                         setFormData({ ...formData, title: e.target.value })
                       }
-                      className="w-full bg-white border-2 border-black p-2.5 font-bold text-xs rounded-xl outline-none focus:ring-4 focus:ring-[#ffcc00]/20"
+                      className="w-full bg-white border-2 border-black p-2.5 font-semibold text-xs rounded-xl outline-none focus:ring-4 focus:ring-[#ffcc00]/20"
                     />
                   </div>
 
-                  {/* 3. Kategori Tempat Tinggal */}
+                  {/* 3. Property Category */}
                   <div className="md:col-span-1">
-                    <label className="block font-black uppercase text-[9px] mb-1 text-stone-500">
-                      Kategori Tempat Tinggal
+                    <label className="block font-semibold uppercase text-[9px] mb-1 text-stone-500">
+                      Property Category
                     </label>
                     <select
                       required
@@ -618,9 +688,9 @@ const KelolaAdminPage: React.FC = () => {
                           kategoriPenginapanId: e.target.value,
                         })
                       }
-                      className="w-full bg-white border-2 border-black p-2.5 font-bold text-xs rounded-xl outline-none focus:ring-4 focus:ring-[#ffcc00]/20 text-[10px] uppercase cursor-pointer"
+                      className="w-full bg-white border-2 border-black p-2.5 font-semibold text-xs rounded-xl outline-none focus:ring-4 focus:ring-[#ffcc00]/20 text-[10px] uppercase cursor-pointer"
                     >
-                      <option value="">-- Pilih Kategori --</option>
+                      <option value="">-- Select Category --</option>
                       {dbCategories.map((cat) => (
                         <option key={cat.id} value={cat.id}>
                           {cat.nama.toUpperCase()}
@@ -629,16 +699,16 @@ const KelolaAdminPage: React.FC = () => {
                     </select>
                   </div>
 
-                  {/* 4. Destinasi Lokasi — 3 Dropdown Terpisah */}
+                  {/* 4. Location Destination — 3 Separate Dropdowns */}
                   <div className="md:col-span-2 space-y-3">
-                    <label className="block font-black uppercase text-[9px] text-stone-500">
-                      Destinasi Lokasi
+                    <label className="block font-semibold uppercase text-[9px] text-stone-500">
+                      Location Destination
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      {/* Negara */}
+                      {/* Country */}
                       <div>
-                        <label className="block font-black uppercase text-[8px] mb-1 text-stone-400">
-                          Negara
+                        <label className="block font-semibold uppercase text-[8px] mb-1 text-stone-400">
+                          Country
                         </label>
                         <select
                           required
@@ -648,9 +718,9 @@ const KelolaAdminPage: React.FC = () => {
                             setSelProvinsi('');
                             setSelDaerah('');
                           }}
-                          className="w-full bg-white border-2 border-black p-2.5 font-bold text-xs rounded-xl outline-none focus:ring-4 focus:ring-[#ffcc00]/20 text-[10px] uppercase cursor-pointer"
+                          className="w-full bg-white border-2 border-black p-2.5 font-semibold text-xs rounded-xl outline-none focus:ring-4 focus:ring-[#ffcc00]/20 text-[10px] uppercase cursor-pointer"
                         >
-                          <option value="">-- Pilih Negara --</option>
+                          <option value="">-- Select Country --</option>
                           {availableCountries.map((n) => (
                             <option key={n} value={n}>
                               {n.toUpperCase()}
@@ -658,10 +728,10 @@ const KelolaAdminPage: React.FC = () => {
                           ))}
                         </select>
                       </div>
-                      {/* Provinsi */}
+                      {/* Province */}
                       <div>
-                        <label className="block font-black uppercase text-[8px] mb-1 text-stone-400">
-                          Provinsi
+                        <label className="block font-semibold uppercase text-[8px] mb-1 text-stone-400">
+                          Province / State
                         </label>
                         <select
                           required
@@ -671,9 +741,9 @@ const KelolaAdminPage: React.FC = () => {
                             setSelProvinsi(e.target.value);
                             setSelDaerah('');
                           }}
-                          className="w-full bg-white border-2 border-black p-2.5 font-bold text-xs rounded-xl outline-none focus:ring-4 focus:ring-[#ffcc00]/20 text-[10px] uppercase cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="w-full bg-white border-2 border-black p-2.5 font-semibold text-xs rounded-xl outline-none focus:ring-4 focus:ring-[#ffcc00]/20 text-[10px] uppercase cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                         >
-                          <option value="">-- Pilih Provinsi --</option>
+                          <option value="">-- Select Province --</option>
                           {availableProvinces.map((p) => (
                             <option key={p} value={p}>
                               {p.toUpperCase()}
@@ -681,19 +751,19 @@ const KelolaAdminPage: React.FC = () => {
                           ))}
                         </select>
                       </div>
-                      {/* Daerah / Kota */}
+                      {/* Area / City */}
                       <div>
-                        <label className="block font-black uppercase text-[8px] mb-1 text-stone-400">
-                          Daerah / Kota
+                        <label className="block font-semibold uppercase text-[8px] mb-1 text-stone-400">
+                          Area / City
                         </label>
                         <select
                           required
                           value={selDaerah}
                           disabled={!selProvinsi}
                           onChange={(e) => setSelDaerah(e.target.value)}
-                          className="w-full bg-white border-2 border-black/40 p-2.5 font-bold text-xs rounded-xl outline-none focus:ring-4 focus:ring-[#ffcc00]/20 text-[10px] uppercase cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="w-full bg-white border-2 border-black/40 p-2.5 font-semibold text-xs rounded-xl outline-none focus:ring-4 focus:ring-[#ffcc00]/20 text-[10px] uppercase cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                         >
-                          <option value="">-- Pilih Daerah --</option>
+                          <option value="">-- Select Area --</option>
                           {availableDistricts.map((d) => (
                             <option key={d} value={d}>
                               {d.toUpperCase()}
@@ -704,10 +774,10 @@ const KelolaAdminPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* 5. Alamat Lengkap */}
+                  {/* 5. Full Address */}
                   <div className="md:col-span-2">
-                    <label className="block font-black uppercase text-[9px] mb-1 text-stone-500">
-                      Alamat Lengkap
+                    <label className="block font-semibold uppercase text-[9px] mb-1 text-stone-500">
+                      Full Address
                     </label>
                     <input
                       required
@@ -716,15 +786,15 @@ const KelolaAdminPage: React.FC = () => {
                       onChange={(e) =>
                         setFormData({ ...formData, address: e.target.value })
                       }
-                      placeholder="Contoh: Jalan Wisata Alam Indah No. 45"
-                      className="w-full bg-white border-2 border-black p-2.5 font-bold text-xs rounded-xl outline-none focus:ring-4 focus:ring-[#ffcc00]/20"
+                      placeholder="Example: 45 Scenic Sunset Boulevard"
+                      className="w-full bg-white border-2 border-black p-2.5 font-semibold text-xs rounded-xl outline-none focus:ring-4 focus:ring-[#ffcc00]/20"
                     />
                   </div>
 
-                  {/* 6. Deskripsi */}
+                  {/* 6. Description */}
                   <div className="md:col-span-2">
-                    <label className="block font-black uppercase text-[9px] mb-1 text-stone-500">
-                      Deskripsi
+                    <label className="block font-semibold uppercase text-[9px] mb-1 text-stone-500">
+                      Description
                     </label>
                     <textarea
                       required
@@ -736,15 +806,15 @@ const KelolaAdminPage: React.FC = () => {
                           description: e.target.value,
                         })
                       }
-                      placeholder="Tuliskan deskripsi lengkap di sini..."
-                      className="w-full bg-white border-2 border-black p-2.5 font-bold text-xs rounded-xl outline-none focus:ring-4 focus:ring-[#ffcc00]/20"
+                      placeholder="Write the full stay description here..."
+                      className="w-full bg-white border-2 border-black p-2.5 font-semibold text-xs rounded-xl outline-none focus:ring-4 focus:ring-[#ffcc00]/20"
                     />
                   </div>
 
-                  {/* 7. Fasilitas (WiFi, dll) */}
+                  {/* 7. Facilities */}
                   <div className="md:col-span-2 space-y-2">
-                    <label className="block font-black uppercase text-[9px] text-stone-500">
-                      Fasilitas (WiFi, dll)
+                    <label className="block font-semibold uppercase text-[9px] text-stone-500">
+                      Facilities (WiFi, etc.)
                     </label>
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                       {PREDEFINED_FACILITIES.map((fac) => (
@@ -780,7 +850,7 @@ const KelolaAdminPage: React.FC = () => {
                               />
                             )}
                           </div>
-                          <span className="font-black text-[9px] uppercase leading-none">
+                          <span className="font-semibold text-[9px] uppercase leading-none">
                             {fac}
                           </span>
                         </label>
@@ -788,7 +858,7 @@ const KelolaAdminPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* 8. Kamar Tersedia */}
+                  {/* 8. Available Rooms */}
                   <div className="md:col-span-2 border-2 border-black p-4 rounded-2xl bg-white space-y-3 shadow-[3px_3px_0px_0px_black]">
                     <BedConfigsSection
                       bedConfigs={formData.bedConfigs || []}
@@ -798,10 +868,10 @@ const KelolaAdminPage: React.FC = () => {
                     />
                   </div>
 
-                  {/* 9. Umur / Lama Penginapan (Hari) */}
+                  {/* 9. Minimum Stay Duration (Days) */}
                   <div className="md:col-span-2">
-                    <label className="block font-black uppercase text-[9px] mb-1 text-stone-500">
-                      Umur Penginapan / Minimal Durasi Tinggal (Hari)
+                    <label className="block font-semibold uppercase text-[9px] mb-1 text-stone-500">
+                      Listing Duration / Minimum Stay (Days)
                     </label>
 
                     <input
@@ -819,14 +889,14 @@ const KelolaAdminPage: React.FC = () => {
                           umurPenginapan: Number(e.target.value),
                         })
                       }
-                      className="w-full bg-white border-2 border-black p-2.5 font-bold text-xs rounded-xl outline-none focus:ring-4 focus:ring-[#ffcc00]/20"
+                      className="w-full bg-white border-2 border-black p-2.5 font-semibold text-xs rounded-xl outline-none focus:ring-4 focus:ring-[#ffcc00]/20"
                     />
                   </div>
 
-                  {/* 10. Aturan */}
+                  {/* 10. House Rules */}
                   <div className="md:col-span-2">
-                    <label className="block font-black uppercase text-[9px] mb-1 text-stone-500">
-                      Aturan
+                    <label className="block font-semibold uppercase text-[9px] mb-1 text-stone-500">
+                      House Rules
                     </label>
 
                     <textarea
@@ -839,16 +909,16 @@ const KelolaAdminPage: React.FC = () => {
                           rules: e.target.value,
                         })
                       }
-                      placeholder={`Contoh:
-1. Check-in pukul 14:00
-2. Dilarang merokok di kamar`}
-                      className="w-full bg-white border-2 border-black p-2.5 font-bold text-xs rounded-xl outline-none focus:ring-4 focus:ring-[#ffcc00]/20"
+                      placeholder={`Example:
+1. Check-in at 2:00 PM
+2. No smoking inside rooms`}
+                      className="w-full bg-white border-2 border-black p-2.5 font-semibold text-xs rounded-xl outline-none focus:ring-4 focus:ring-[#ffcc00]/20"
                     />
                   </div>
 
                   {/* 11. FAQ */}
                   <div className="md:col-span-2">
-                    <label className="block font-black uppercase text-[9px] mb-1 text-stone-500">
+                    <label className="block font-semibold uppercase text-[9px] mb-1 text-stone-500">
                       FAQ
                     </label>
                     <textarea
@@ -858,13 +928,13 @@ const KelolaAdminPage: React.FC = () => {
                       onChange={(e) =>
                         setFormData({ ...formData, faq: e.target.value })
                       }
-                      placeholder="Contoh:&#10;Q: Apakah Wi-Fi gratis?&#10;A: Ya, berkecepatan tinggi."
-                      className="w-full bg-white border-2 border-black p-2.5 font-bold text-xs rounded-xl outline-none focus:ring-4 focus:ring-[#ffcc00]/20"
+                      placeholder="Example:&#10;Q: Is Wi-Fi free?&#10;A: Yes, high-speed Wi-Fi is included."
+                      className="w-full bg-white border-2 border-black p-2.5 font-semibold text-xs rounded-xl outline-none focus:ring-4 focus:ring-[#ffcc00]/20"
                     />
                   </div>
                 </div>
 
-                {/* 12. Gambar Penginapan */}
+                {/* 12. Stay Images */}
                 <div className="border-2 border-black p-4 rounded-2xl bg-white space-y-4 shadow-[3px_3px_0px_0px_black]">
                   <ImageSection
                     images={formData.images || []}
@@ -875,18 +945,50 @@ const KelolaAdminPage: React.FC = () => {
                         image: newImages[0] || '',
                       })
                     }
+                    onAddFiles={(files, previewUrls) => {
+                      setFileMap((prev) => {
+                        const next = { ...prev };
+                        files.forEach((file, idx) => {
+                          next[previewUrls[idx]] = file;
+                        });
+                        return next;
+                      });
+                      const merged = [...(formData.images || []), ...previewUrls];
+                      setFormData({
+                        ...formData,
+                        images: merged,
+                        image: merged[0] || '',
+                      });
+                    }}
+                    onRemoveImage={(index, removedUrl) => {
+                      if (removedUrl.startsWith('blob:')) {
+                        setFileMap((prev) => {
+                          const next = { ...prev };
+                          delete next[removedUrl];
+                          return next;
+                        });
+                      }
+                      const nextImages = (formData.images || []).filter(
+                        (_, i) => i !== index,
+                      );
+                      setFormData({
+                        ...formData,
+                        images: nextImages,
+                        image: nextImages[0] || '',
+                      });
+                    }}
                   />
                 </div>
 
-                {/* Akses Coupon Section */}
+                {/* Coupon Access Section */}
                 <div className="border-2 border-black p-4 rounded-2xl bg-stone-50 space-y-4">
                   <div className="flex justify-between items-center">
                     <div>
-                      <span className="block font-black uppercase text-[10px] tracking-wider text-black">
-                        Akses Coupon
+                      <span className="block font-semibold uppercase text-[10px] tracking-wider text-black">
+                        Coupon Access
                       </span>
-                      <span className="block text-[8px] font-bold text-stone-400 uppercase mt-0.5">
-                        Berikan kupon diskon khusus untuk penginapan ini
+                      <span className="block text-[8px] font-semibold text-stone-400 uppercase mt-0.5">
+                        Offer a special discount coupon for this stay
                       </span>
                     </div>
                     <div className="flex gap-2">
@@ -895,7 +997,7 @@ const KelolaAdminPage: React.FC = () => {
                         onClick={() =>
                           setFormData({ ...formData, hasCoupon: true })
                         }
-                        className={`px-4 py-1.5 border-2 border-black rounded-lg font-black text-[9px] uppercase transition-all shadow-[1.5px_1.5px_0px_0px_black] active:shadow-none active:translate-x-0.5 active:translate-y-0.5 cursor-pointer ${formData.hasCoupon ? 'bg-green-500 text-white' : 'bg-white hover:bg-stone-50'}`}
+                        className={`px-4 py-1.5 border-2 border-black rounded-lg font-semibold text-[9px] uppercase transition-all shadow-[1.5px_1.5px_0px_0px_black] active:shadow-none active:translate-x-0.5 active:translate-y-0.5 cursor-pointer ${formData.hasCoupon ? 'bg-green-500 text-white' : 'bg-white hover:bg-stone-50'}`}
                       >
                         Yes
                       </button>
@@ -904,7 +1006,7 @@ const KelolaAdminPage: React.FC = () => {
                         onClick={() =>
                           setFormData({ ...formData, hasCoupon: false })
                         }
-                        className={`px-4 py-1.5 border-2 border-black rounded-lg font-black text-[9px] uppercase transition-all shadow-[1.5px_1.5px_0px_0px_black] active:shadow-none active:translate-x-0.5 active:translate-y-0.5 cursor-pointer ${!formData.hasCoupon ? 'bg-red-500 text-white' : 'bg-white hover:bg-stone-50'}`}
+                        className={`px-4 py-1.5 border-2 border-black rounded-lg font-semibold text-[9px] uppercase transition-all shadow-[1.5px_1.5px_0px_0px_black] active:shadow-none active:translate-x-0.5 active:translate-y-0.5 cursor-pointer ${!formData.hasCoupon ? 'bg-red-500 text-white' : 'bg-white hover:bg-stone-50'}`}
                       >
                         No
                       </button>
@@ -912,10 +1014,10 @@ const KelolaAdminPage: React.FC = () => {
                   </div>
 
                   {formData.hasCoupon ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t-2 border-black/5 h-45 overflow-y-auto pr-1">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-black/5 h-45 overflow-y-auto pr-1">
                       <div>
-                        <label className="block font-black uppercase text-[9px] mb-1 text-stone-500">
-                          Persentase Diskon (%)
+                        <label className="block font-semibold uppercase text-[9px] mb-1 text-stone-500">
+                          Discount Percentage (%)
                         </label>
                         <input
                           type="number"
@@ -932,13 +1034,13 @@ const KelolaAdminPage: React.FC = () => {
                               couponDiscount: Number(e.target.value),
                             })
                           }
-                          placeholder="Contoh: 15"
-                          className="w-full bg-white border-2 border-black p-2 font-bold text-xs rounded-xl outline-none focus:ring-4 focus:ring-[#ffcc00]/20"
+                          placeholder="Example: 15"
+                          className="w-full bg-white border-2 border-black p-2 font-semibold text-xs rounded-xl outline-none focus:ring-4 focus:ring-[#ffcc00]/20"
                         />
                       </div>
                       <div>
-                        <label className="block font-black uppercase text-[9px] mb-1 text-stone-500">
-                          Kode Kupon
+                        <label className="block font-semibold uppercase text-[9px] mb-1 text-stone-500">
+                          Coupon Code
                         </label>
                         <div className="flex gap-2">
                           <input
@@ -951,7 +1053,7 @@ const KelolaAdminPage: React.FC = () => {
                               })
                             }
                             placeholder="PROMODISC"
-                            className="grow bg-white border-2 border-black p-2 font-bold text-xs rounded-xl outline-none focus:ring-4 focus:ring-[#ffcc00]/20 uppercase"
+                            className="grow bg-white border-2 border-black p-2 font-semibold text-xs rounded-xl outline-none focus:ring-4 focus:ring-[#ffcc00]/20 uppercase"
                           />
                           <button
                             type="button"
@@ -961,23 +1063,23 @@ const KelolaAdminPage: React.FC = () => {
                                 !formData.couponCode.trim()
                               ) {
                                 toast.error(
-                                  'Silakan masukkan kode kupon terlebih dahulu',
+                                  'Please enter a coupon code first',
                                 );
                                 return;
                               }
-                              toast.success('Kupon berhasil diterapkan!', {
-                                description: `Kode kupon: ${formData.couponCode}`,
+                              toast.success('Coupon applied!', {
+                                description: `Coupon code: ${formData.couponCode}`,
                               });
                             }}
-                            className="bg-[#ffcc00] border-2 border-black px-3 rounded-xl font-black text-[9px] uppercase shadow-[2px_2px_0px_0px_black] active:shadow-none active:translate-x-0.5 active:translate-y-0.5 transition-all cursor-pointer flex items-center justify-center shrink-0"
+                            className="bg-[#ffcc00] border-2 border-black px-3 rounded-xl font-semibold text-[9px] uppercase shadow-[2px_2px_0px_0px_black] active:shadow-none active:translate-x-0.5 active:translate-y-0.5 transition-all cursor-pointer flex items-center justify-center shrink-0"
                           >
                             🔄 Apply
                           </button>
                         </div>
                       </div>
                       <div className="sm:col-span-2">
-                        <label className="block font-black uppercase text-[9px] mb-1 text-stone-500">
-                          Tanggal Kedaluwarsa
+                        <label className="block font-semibold uppercase text-[9px] mb-1 text-stone-500">
+                          Expiration Date
                         </label>
                         <input
                           type="date"
@@ -988,7 +1090,7 @@ const KelolaAdminPage: React.FC = () => {
                               couponEndDate: e.target.value,
                             })
                           }
-                          className="w-full bg-white border-2 border-black p-2 font-bold text-xs rounded-xl outline-none focus:ring-4 focus:ring-[#ffcc00]/20"
+                          className="w-full bg-white border-2 border-black p-2 font-semibold text-xs rounded-xl outline-none focus:ring-4 focus:ring-[#ffcc00]/20"
                         />
                       </div>
                     </div>
@@ -998,11 +1100,11 @@ const KelolaAdminPage: React.FC = () => {
                         className="text-stone-500 text-lg mb-1"
                         aria-hidden
                       />
-                      <span className="text-[9px] font-black uppercase text-stone-600">
-                        Pengaturan Kupon Nonaktif
+                      <span className="text-[9px] font-semibold uppercase text-stone-600">
+                        Coupon Settings Disabled
                       </span>
-                      <span className="text-[8px] font-bold text-stone-500 uppercase mt-0.5">
-                        Aktifkan Akses Coupon untuk memberikan diskon khusus
+                      <span className="text-[8px] font-semibold text-stone-500 uppercase mt-0.5">
+                        Enable Coupon Access to offer a special discount
                       </span>
                     </div>
                   )}
@@ -1011,13 +1113,13 @@ const KelolaAdminPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3.5 bg-black text-white font-black uppercase text-xs tracking-wider hover:bg-[#ffcc00] hover:text-black transition-all rounded-xl border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-x-0 disabled:active:translate-y-0 disabled:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
+                  className="w-full py-3.5 bg-black text-white font-semibold uppercase text-xs tracking-wider hover:bg-[#ffcc00] hover:text-black transition-all rounded-xl border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-x-0 disabled:active:translate-y-0 disabled:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
                 >
                   {isSubmitting
-                    ? 'Memproses...'
+                    ? 'Processing...'
                     : editingItem
-                      ? 'Simpan Perubahan'
-                      : 'Buat Item Baru'}
+                      ? 'Save Changes'
+                      : 'Create New Stay'}
                 </button>
               </form>
             </div>

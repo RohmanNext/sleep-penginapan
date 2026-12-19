@@ -36,7 +36,7 @@ const Sponsor: React.FC = () => {
             href={sponsor.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="mx-12 md:mx-20 font-['Space_Grotesk'] font-black text-base uppercase tracking-[0.2em] text-[#1a1a1a] opacity-60 hover:opacity-100 hover:text-[#0055ff] transition-all cursor-pointer"
+            className="mx-12 md:mx-20 font-['Space_Grotesk'] font-semibold text-base uppercase tracking-[0.2em] text-[#1a1a1a] opacity-60 hover:opacity-100 hover:text-[#0055ff] transition-all cursor-pointer"
           >
             {sponsor.name}
           </a>

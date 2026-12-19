@@ -1,24 +1,47 @@
-import rateLimit from 'express-rate-limit';
+import rateLimit, { RateLimitRequestHandler } from 'express-rate-limit';
 
-// General API rate limiter: max 100 requests per 15 minutes
-export const apiLimiter = rateLimit({
-  // windowMs: 15 * 60 * 1000, // 15 minutes
-  windowMs: 1 * 60 * 1000, // 1 minute
-  max: 100, // Limit each IP to 100 requests per window
-  standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
-  legacyHeaders: false, // Disable the `X-RateLimit-*` headers
-  message: {
-    message: 'Too many requests from this IP, please try again after 15 minutes.',
-  },
-});
+export class LimiterMiddleware {
+  public readonly apiLimiter: RateLimitRequestHandler;
+  public readonly authLimiter: RateLimitRequestHandler;
+  public readonly reportLimiter: RateLimitRequestHandler;
 
-// Stricter limiter for sensitive operations (e.g., auth, logins, register): max 10 requests per 1 minute
-export const authLimiter = rateLimit({
-  windowMs: 1 * 60 * 1000, // 1 minute
-  max: 10, // Limit each IP to 10 requests per window
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: {
-    message: 'Too many authentication attempts. Please try again after 1 minute.',
-  },
-});
+  constructor() {
+    this.apiLimiter = rateLimit({
+      windowMs: 60 * 1000,
+      max: 120,
+      standardHeaders: true,
+      legacyHeaders: false,
+      message: {
+        message:
+          'Too many requests from this IP, please try again after 1 minute.',
+      },
+    });
+
+    this.authLimiter = rateLimit({
+      windowMs: 60 * 1000,
+      max: 15,
+      standardHeaders: true,
+      legacyHeaders: false,
+      message: {
+        message:
+          'Too many authentication attempts. Please try again after 1 minute.',
+      },
+    });
+
+    this.reportLimiter = rateLimit({
+      windowMs: 15 * 60 * 1000,
+      max: 5,
+      standardHeaders: true,
+      legacyHeaders: false,
+      message: {
+        message:
+          'Too many support reports submitted. Please try again after 15 minutes.',
+      },
+    });
+  }
+}
+
+export const limiterMiddleware = new LimiterMiddleware();
+export const apiLimiter = limiterMiddleware.apiLimiter;
+export const authLimiter = limiterMiddleware.authLimiter;
+export const reportLimiter = limiterMiddleware.reportLimiter;

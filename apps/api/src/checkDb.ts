@@ -1,19 +1,34 @@
+import { DbClient } from './types/db.types';
 import prisma from './prisma';
 
-async function check() {
-  try {
-    const users = await prisma.user.findMany();
-    console.log('Users:', users.map((u: { id: string; email: string; role: string }) => ({ id: u.id, email: u.email, role: u.role })));
-    const count = await prisma.penginapan.count();
-    console.log('Penginapan count:', count);
-    const allP = await prisma.penginapan.findMany({
-      select: { id: true, title: true }
-    });
-    console.log('All Penginapan:', allP);
-  } catch (err) {
-    console.error(err);
-  } finally {
-    await prisma.$disconnect();
+export class DbChecker {
+  private readonly db: DbClient;
+
+  constructor(db: DbClient) {
+    this.db = db;
+  }
+
+  public async run(): Promise<void> {
+    try {
+      const users = await this.db.user.findMany();
+      console.log(
+        'Users:',
+        users.map((u) => ({ id: u.id, email: u.email, role: u.role })),
+      );
+      const count = await this.db.penginapan.count();
+      console.log('Penginapan count:', count);
+      const allProps = await this.db.penginapan.findMany({
+        select: { id: true, title: true },
+      });
+      console.log('All Penginapan:', allProps);
+    } catch (err: unknown) {
+      console.error(err);
+    } finally {
+      await this.db.$disconnect();
+    }
   }
 }
-check();
+
+if (require.main === module) {
+  void new DbChecker(prisma).run();
+}
