@@ -1,17 +1,20 @@
 "use client";
 
+export const dynamic = 'force-dynamic';
+
 import { useEffect, useState, Suspense } from "react";
 import { useAuthStore } from "@/store/authStore";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
 
-// Import page content components directly
-import ProfilePage from "./profile/page";
-import SavePenginapanPage from "./save-penginapan/page";
-import KelolaAdminPage from "./kelola-penginapan/page";
-import KelolaKuponPage from "./kelola-kupon/page";
-import BalancePage from "./balance/page";
+import nextDynamic from "next/dynamic";
+
+const ProfilePage = nextDynamic(() => import("./profile/page"), { ssr: false });
+const SavePenginapanPage = nextDynamic(() => import("./save-penginapan/page"), { ssr: false });
+const KelolaAdminPage = nextDynamic(() => import("./kelola-penginapan/page"), { ssr: false });
+const KelolaKuponPage = nextDynamic(() => import("./kelola-kupon/page"), { ssr: false });
+const BalancePage = nextDynamic(() => import("./balance/page"), { ssr: false });
 import Image from "next/image";
 
 type SidebarTab = "profile" | "saved" | "admin" | "coupon" | "balance";

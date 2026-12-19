@@ -8,31 +8,12 @@ import AuthProvider from "./(user-control)/oauth/AuthProvider";
 import CookieConsent from "@/components/byMe/CookieConsent";
 
 import { Toaster } from "sonner";
-import { Inter, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
 
 export const metadata: Metadata = {
   title: "Sleep.",
 };
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "optional",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["500", "700"],
-  variable: "--font-display",
-  display: "optional",
-});
-
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-plus-jakarta",
-  display: "swap",
-});
+export const dynamic = 'force-dynamic';
 
 const RootLayout: React.FC<
   Readonly<{
@@ -40,10 +21,12 @@ const RootLayout: React.FC<
   }>
 > = ({ children }) => {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${spaceGrotesk.variable} ${plusJakartaSans.variable}`}
-    >
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+      </head>
       <body className="bg-[#f5f0e8] text-[#1a1a1a] min-h-screen flex flex-col antialiased">
         <AuthProvider>
           <div className="flex flex-col min-h-screen w-full max-w-7xl mx-auto relative pt-4">

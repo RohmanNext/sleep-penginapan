@@ -1,5 +1,7 @@
 'use client';
 
+export const dynamic = 'force-dynamic';
+
 import { useState, useEffect, useCallback } from 'react';
 import { useAuthStore } from '@/store/authStore';
 import { toast } from 'sonner';
@@ -25,6 +27,7 @@ interface PurchaseRecord {
 
 export default function BalancePage() {
   const { user } = useAuthStore();
+  const [mounted, setMounted] = useState(false);
   const [balance, setBalance] = useState<number>(0);
   const [topupAmount, setTopupAmount] = useState<string>('');
   const [transactions, setTransactions] = useState<TransactionRecord[]>([]);
@@ -88,6 +91,10 @@ export default function BalancePage() {
       setPurchases([]);
     }
   }, [user]);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     fetchBalanceData();
@@ -173,7 +180,13 @@ export default function BalancePage() {
     }
   };
 
-  if (!user) return null;
+  if (!mounted || !user) {
+    return (
+      <div className="bg-white border-[3px] border-black p-8 rounded-2xl shadow-[6px_6px_0px_0px_black] flex items-center justify-center min-h-[300px]">
+        <div className="w-8 h-8 border-4 border-stone-200 border-t-black rounded-full animate-spin"></div>
+      </div>
+    );
+  }
 
   return (
     <div className="h-[880px] overflow-y-auto space-y-8">

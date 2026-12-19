@@ -1,5 +1,7 @@
 "use client";
 
+export const dynamic = 'force-dynamic';
+
 import { useState, useEffect } from "react";
 import { mapApiUser, useAuthStore } from "@/store/authStore";
 import { toast } from "sonner";
