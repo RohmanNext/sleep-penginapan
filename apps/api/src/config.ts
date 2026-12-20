@@ -56,25 +56,36 @@ export class AppConfig {
   public readonly upstashUrl: string;
   public readonly upstashToken: string;
 
+  private cleanEnv(value: string | undefined): string {
+    if (!value) return '';
+    const trimmed = value.trim();
+    if (
+      (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+      (trimmed.startsWith("'") && trimmed.endsWith("'"))
+    ) {
+      return trimmed.slice(1, -1).trim();
+    }
+    return trimmed;
+  }
+
   constructor() {
     this.nodeEnv = process.env.NODE_ENV || 'development';
     this.port = Number(process.env.PORT) || 7000;
     this.jwtSecret = this.resolveJwtSecret();
-    this.databaseUrl = process.env.DATABASE_URL?.trim() || '';
-    this.directUrl = process.env.DIRECT_URL?.trim() || '';
-    this.frontendUrl = process.env.FE_URL?.trim() || 'http://localhost:3000';
-    this.appUrl = process.env.APP_URL?.trim() || '';
+    this.databaseUrl = this.cleanEnv(process.env.DATABASE_URL);
+    this.directUrl = this.cleanEnv(process.env.DIRECT_URL);
+    this.frontendUrl = this.cleanEnv(process.env.FE_URL) || 'http://localhost:3000';
+    this.appUrl = this.cleanEnv(process.env.APP_URL);
     this.corsOrigins = this.buildCorsOrigins();
     this.supabaseUrl =
-      process.env.SUPABASE_URL?.trim() ||
-      process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ||
-      '';
-    this.supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() || '';
-    this.supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || '';
+      this.cleanEnv(process.env.SUPABASE_URL) ||
+      this.cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_URL);
+    this.supabaseAnonKey = this.cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+    this.supabaseServiceKey = this.cleanEnv(process.env.SUPABASE_SERVICE_ROLE_KEY);
     this.supabaseBucket =
-      process.env.SUPABASE_STORAGE_BUCKET?.trim() || 'property-images';
+      this.cleanEnv(process.env.SUPABASE_STORAGE_BUCKET) || 'property-images';
     this.allowedDomains = this.buildAllowedDomains();
-    this.adminEmail = process.env.ADMIN_REPORT_EMAIL?.trim() || '';
+    this.adminEmail = this.cleanEnv(process.env.ADMIN_REPORT_EMAIL);
     this.smtpHost = process.env.SMTP_HOST?.trim() || '';
     this.smtpPort = Number(process.env.SMTP_PORT) || 587;
     const rawSecure = process.env.SMTP_SECURE?.trim().toLowerCase();
