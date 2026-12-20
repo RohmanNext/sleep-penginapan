@@ -11,8 +11,12 @@ const nextConfig = {
     'multer',
   ],
   allowedDevOrigins: [
+    'ais-dev-pqr7vw2wnq4jrzrqlcawdw-431092219222.asia-southeast1.run.app',
+    'ais-pre-pqr7vw2wnq4jrzrqlcawdw-431092219222.asia-southeast1.run.app',
     'ais-dev-rjpcb6d4igpqgu54ceqmav-431092219222.asia-southeast1.run.app',
     'ais-pre-rjpcb6d4igpqgu54ceqmav-431092219222.asia-southeast1.run.app',
+    '*.asia-southeast1.run.app',
+    '**.run.app',
     '*.run.app',
     'localhost:3000',
     '127.0.0.1:3000',

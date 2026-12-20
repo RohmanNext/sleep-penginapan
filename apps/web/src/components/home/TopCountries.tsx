@@ -4,12 +4,16 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { FaMapMarkerAlt } from 'react-icons/fa';
+import api from '@/lib/api';
 import { fetchDestinations } from '@/lib/destinations';
+import type { ApiProperty } from '@/types/api.types';
 
 const COUNTRY_IMAGES: Record<string, string> = {
   indonesia: '/images/indonesia_premium.jpg',
   japan: '/images/jepang_premium.jpg',
+  jepang: '/images/jepang_premium.jpg',
   'south korea': '/images/korea_selatan_fresh.jpg',
+  'korea selatan': '/images/korea_selatan_fresh.jpg',
   thailand: '/images/thailand_premium.jpg',
 };
 
@@ -24,26 +28,53 @@ const TopCountries: React.FC = () => {
 
   useEffect(() => {
     let active = true;
-    fetchDestinations()
-      .then((destinations) => {
+    Promise.allSettled([
+      fetchDestinations(),
+      api.get<ApiProperty[] | { penginapan?: ApiProperty[] }>('/penginapan'),
+    ])
+      .then(([destResult, propResult]) => {
         if (!active) return;
+
+        const destinations =
+          destResult.status === 'fulfilled' ? destResult.value : [];
+
+        if (destResult.status === 'rejected') {
+          console.error(
+            'Failed to load countries from Supabase:',
+            destResult.reason,
+          );
+        }
+
+        const fallbackImages: Record<string, string> = {};
+        if (propResult.status === 'fulfilled') {
+          const raw = propResult.value.data;
+          const list: ApiProperty[] = Array.isArray(raw)
+            ? raw
+            : raw?.penginapan || [];
+          for (const item of list) {
+            const countryKey = item.kategoriDestinasi?.negara
+              ?.trim()
+              .toLowerCase();
+            const firstImage = item.image?.[0];
+            if (countryKey && firstImage && !fallbackImages[countryKey]) {
+              fallbackImages[countryKey] = firstImage;
+            }
+          }
+        }
+
         const seen = new Set<string>();
         const list: CountryCard[] = [];
         for (const dest of destinations) {
           const name = dest.negara?.trim();
-          if (!name || seen.has(name.toLowerCase())) continue;
-          seen.add(name.toLowerCase());
+          const key = name?.toLowerCase();
+          if (!name || !key || seen.has(key)) continue;
+          seen.add(key);
           list.push({
             name,
-            image: COUNTRY_IMAGES[name.toLowerCase()] ?? null,
+            image: COUNTRY_IMAGES[key] ?? fallbackImages[key] ?? null,
           });
         }
         setCountries(list.slice(0, 4));
-      })
-      .catch((err) => {
-        if (!active) return;
-        console.error('Failed to load countries from Supabase:', err);
-        setCountries([]);
       })
       .finally(() => {
         if (active) setLoading(false);

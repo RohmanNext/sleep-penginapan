@@ -8,12 +8,19 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 export function getCleanDatabaseUrl(): string {
-  const raw = (DATABASE_URL || process.env.DATABASE_URL || '').trim();
+  let raw = (DATABASE_URL || process.env.DATABASE_URL || '').trim();
   if (
     (raw.startsWith('"') && raw.endsWith('"')) ||
     (raw.startsWith("'") && raw.endsWith("'"))
   ) {
-    return raw.slice(1, -1).trim();
+    raw = raw.slice(1, -1).trim();
+  }
+  if (
+    raw.includes('.pooler.supabase.com:6543') &&
+    !raw.toLowerCase().includes('pgbouncer=true')
+  ) {
+    const sep = raw.includes('?') ? '&' : '?';
+    raw = `${raw}${sep}pgbouncer=true&connection_limit=1`;
   }
   return raw;
 }
